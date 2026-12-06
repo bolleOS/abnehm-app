@@ -1,3 +1,4 @@
+import { Aura, Topo } from '../components/Art'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
@@ -64,10 +65,12 @@ export default function Body({ profile }: { profile: Profile }) {
       </div>
 
       <div className="card hero">
+        <Aura dim colors={['#8c7bff', '#8fe9f0', '#ff7a5c']} />
+        <Topo seed={19} energy={0.2} opacity={0.18} />
         <div className="spread" style={{ alignItems: 'flex-end' }}>
           <div>
             <div className="eyebrow">Aktuell</div>
-            <div className="display num" style={{ fontSize: '2.8rem', fontWeight: 800, lineHeight: 1.05 }}>{fmt(current, 1)}<span className="muted" style={{ fontSize: '1.1rem' }}> kg</span></div>
+            <div className="big-num num" style={{ fontSize: '3.6rem' }}>{fmt(current, 1)}<span className="muted" style={{ fontSize: '1.1rem' }}> kg</span></div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div className="display num" style={{ fontSize: '1.5rem', fontWeight: 800, color: lost > 0.05 ? 'var(--accent)' : lost < -0.05 ? 'var(--danger)' : undefined }}>
@@ -88,7 +91,7 @@ export default function Body({ profile }: { profile: Profile }) {
           <div className="stat"><span className="v num" style={{ fontSize: '1.15rem' }}>{fmt(Math.max(current - profile.goalWeight, 0), 1)}</span><span className="l">kg bis Ziel</span></div>
         </div>
         {forecast && (
-          <div className="row small" style={{ marginTop: 14, padding: '10px 12px', borderRadius: 14, background: 'rgba(52,224,122,0.08)', border: '1px solid rgba(52,224,122,0.2)' }}>
+          <div className="row small" style={{ marginTop: 14, padding: '10px 12px', borderRadius: 14, background: 'rgba(200, 245, 106,0.08)', border: '1px solid rgba(200, 245, 106,0.2)' }}>
             <CalendarCheck size={18} color="var(--accent)" />
             <span>Bei deinem aktuellen Tempo erreichst du dein Ziel ca. <b>{forecast.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</b>.</span>
           </div>
@@ -110,14 +113,14 @@ export default function Body({ profile }: { profile: Profile }) {
           <ResponsiveContainer width="100%" height={210}>
             <AreaChart data={wData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
               <defs>
-                <linearGradient id="wfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34e07a" stopOpacity={0.35} /><stop offset="100%" stopColor="#34e07a" stopOpacity={0} /></linearGradient>
-                <linearGradient id="wline" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#b4f53c" /><stop offset="100%" stopColor="#1fd1c4" /></linearGradient>
+                <linearGradient id="wfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c98bff" stopOpacity={0.35} /><stop offset="100%" stopColor="#c98bff" stopOpacity={0} /></linearGradient>
+                <linearGradient id="wline" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#ff7a5c" /><stop offset="100%" stopColor="#8fe9f0" /></linearGradient>
               </defs>
               <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
               <XAxis dataKey="date" tickFormatter={shortDate} stroke="#7d8983" fontSize={11} minTickGap={24} tickLine={false} axisLine={false} />
               <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m - 1), (m: number) => Math.ceil(m + 1)]} stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} formatter={(v, n) => [`${fmt(Number(v), 1)} kg`, n === 'avg' ? 'Ø 7 Tage' : 'Gewogen']} />
-              <ReferenceLine y={profile.goalWeight} stroke="#34e07a" strokeDasharray="4 4" />
+              <ReferenceLine y={profile.goalWeight} stroke="#c8f56a" strokeDasharray="4 4" />
               <Area type="monotone" dataKey="avg" stroke="url(#wline)" strokeWidth={3} fill="url(#wfill)" />
               <Line type="monotone" dataKey="value" stroke="rgba(255,255,255,0.4)" strokeWidth={0} dot={{ r: 2.5, fill: '#c3cbc6' }} />
             </AreaChart>
@@ -136,7 +139,7 @@ export default function Body({ profile }: { profile: Profile }) {
           <div className="small text-2" style={{ marginBottom: 10 }}>
             Taille/Größe <b className="num">{fmt(ratio, 2)}</b> · {whtrLabel(ratio)} <span className="muted">(gesund unter 0,50)</span>
             <div className="bar" style={{ marginTop: 8 }}>
-              <div style={{ width: `${Math.min(100, (ratio / 0.75) * 100)}%`, background: ratio < 0.5 ? 'var(--grad)' : ratio < 0.6 ? 'linear-gradient(90deg,#ffc23d,#ff8a3d)' : 'linear-gradient(90deg,#ff8a3d,#ff5d5d)' }} />
+              <div style={{ width: `${Math.min(100, (ratio / 0.75) * 100)}%`, background: ratio < 0.5 ? 'var(--grad)' : ratio < 0.6 ? 'linear-gradient(90deg,#8fe9f0,#5fc6e8)' : 'linear-gradient(90deg,#5fc6e8,#ff5d5d)' }} />
             </div>
           </div>
         )}
@@ -145,12 +148,12 @@ export default function Body({ profile }: { profile: Profile }) {
         ) : (
           <ResponsiveContainer width="100%" height={170}>
             <AreaChart data={waistData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
-              <defs><linearGradient id="bfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff5fa2" stopOpacity={0.3} /><stop offset="100%" stopColor="#ff5fa2" stopOpacity={0} /></linearGradient></defs>
+              <defs><linearGradient id="bfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff7a5c" stopOpacity={0.3} /><stop offset="100%" stopColor="#ff7a5c" stopOpacity={0} /></linearGradient></defs>
               <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
               <XAxis dataKey="date" tickFormatter={shortDate} stroke="#7d8983" fontSize={11} minTickGap={24} tickLine={false} axisLine={false} />
               <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m - 2), (m: number) => Math.ceil(m + 2)]} stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} formatter={(v) => [`${fmt(Number(v), 1)} cm`, 'Bauch']} />
-              <Area type="monotone" dataKey="value" stroke="#ff5fa2" strokeWidth={3} fill="url(#bfill)" dot={{ r: 3, fill: '#ff5fa2' }} />
+              <Area type="monotone" dataKey="value" stroke="#ff7a5c" strokeWidth={3} fill="url(#bfill)" dot={{ r: 3, fill: '#ff7a5c' }} />
             </AreaChart>
           </ResponsiveContainer>
         )}
@@ -201,7 +204,7 @@ function History({ weights, waists, onEdit }: { weights: DayValue[]; waists: Day
       <h2 style={{ marginBottom: 4 }}>Verlauf</h2>
       {history.slice(0, all ? 200 : 8).map((h) => (
         <div key={`${h.kind}-${h.date}`} className="entry" onClick={() => onEdit(h.kind, h)}>
-          <span className="thumb" style={{ width: 36, height: 36, borderRadius: 11, color: h.kind === 'weight' ? '#8a7dff' : '#ff5fa2' }}>{h.kind === 'weight' ? <Scale size={17} /> : <Ruler size={17} />}</span>
+          <span className="thumb" style={{ width: 36, height: 36, borderRadius: 11, color: h.kind === 'weight' ? '#b49bff' : '#ff7a5c' }}>{h.kind === 'weight' ? <Scale size={17} /> : <Ruler size={17} />}</span>
           <span className="grow small">{new Date(h.date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
           <strong className="num">{fmt(h.value, 1)} {h.kind === 'weight' ? 'kg' : 'cm'}</strong>
         </div>

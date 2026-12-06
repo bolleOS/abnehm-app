@@ -28,6 +28,9 @@ Ab Version 2 holt sich die App neue Versionen selbst aus dem Internet. Eine neue
 - **Heute:** Kalorien-Ring, Makros, Wochenleiste, Mahlzeiten mit Empfehlung, „Wie gestern“, Wasser, Tipp des Tages
 - **Lebensmittel:** Live-Barcode-Scanner, Suche in Open Food Facts (deutsche Produkte, mit Bild und Nutri-Score), ~70 Grundnahrungsmittel offline, eigene Lebensmittel, Rezepte, Favoriten, Zuletzt/Häufig, Schnelleintrag
 - **Statistik:** 7/30 Tage, Durchschnitt, Defizit in kg Fett, Serie, Makro-Verteilung, 18 Erfolge
+- **Adaptives Kalorienziel:** Nach ~2 Wochen (10 komplett eingetragene Tage, 5 Wiegungen, die erste Woche zählt nicht) misst die App deinen echten Verbrauch aus Essen und Gewichtstrend. Jede Woche kommt ein Check-in mit Vorschlag fürs Ziel (höchstens ±200 kcal pro Woche).
+- **Plausibilitäts-Check:** Passen Kalorien und Makros eines Produkts nicht zusammen (z. B. kJ statt kcal, Werte pro Portion), warnt die App und schlägt eine Korrektur vor.
+- **Wochen-Rückblick:** Jede Woche deine Woche als Story im Wrapped-Stil – Defizit in Gramm Fett, Wochen-Hit, Protein, Trend und dein Ess-Typ, zum Teilen als Bild.
 - **Körper:** Gewicht mit 7-Tage-Durchschnitt und Prognose, Bauchumfang, BMI, Taille-zu-Größe, Fortschrittsfotos mit Vorher/Nachher
 - **Intervallfasten** mit Timer, Phasen und Benachrichtigung
 - **Erinnerungen:** Wiegen, Mahlzeiten, Wasser

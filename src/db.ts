@@ -53,6 +53,13 @@ export interface Profile {
   customTargets: boolean
   waterGoalMl: number
   createdAt: string
+  /** Adaptives Ziel: Verlauf der wöchentlichen Check-ins */
+  adaptive?: AdaptiveState
+}
+
+export interface AdaptiveState {
+  lastCheck?: string
+  history?: { date: string; tdee: number; kcal: number; measured?: number }[]
 }
 
 /** Nährwerte immer pro 100 g (bzw. 100 ml). */
@@ -87,6 +94,8 @@ export interface Food extends Nutrients {
   favorite?: 0 | 1
   lastUsed?: number
   useCount?: number
+  /** vom Nutzer mit der Packung verglichen – keine Plausibilitäts-Warnung mehr */
+  checked?: boolean
 }
 
 export interface Entry {

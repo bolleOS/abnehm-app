@@ -88,16 +88,16 @@ export default function Onboarding() {
       body = (
         <div className="stack center" style={{ alignItems: 'center', paddingTop: '8vh', gap: 18 }}>
           <motion.div initial={{ scale: 0.6, rotate: -10, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 14 }}
-            style={{ width: 108, height: 108, borderRadius: 34, background: 'var(--grad)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 20px 60px -10px rgba(52,224,122,0.6)' }}>
+            style={{ width: 108, height: 108, borderRadius: 34, background: 'var(--grad)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 20px 60px -10px rgba(200, 245, 106,0.6)' }}>
             <svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#03140a" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v14M6 12l6 6 6-6" /></svg>
           </motion.div>
           <h1 style={{ fontSize: '2.2rem', lineHeight: 1.1 }}>Weniger Bauch.<br /><span className="grad-text">Mehr du.</span></h1>
           <div className="text-2" style={{ maxWidth: 320 }}>Dein persönlicher Abnehm-Coach – ohne Abo, ohne Werbung, alle Daten nur auf deinem Handy.</div>
           <div className="stack" style={{ width: '100%', marginTop: 10, gap: 10 }}>
             {[
-              [ScanLine, 'Barcode-Scanner & 3 Mio. Produkte', '#1fd1c4'],
-              [LineChart, 'Gewicht, Bauchumfang & Prognose', '#8a7dff'],
-              [ShieldCheck, 'Privat: nichts verlässt dein Handy', '#34e07a'],
+              [ScanLine, 'Barcode-Scanner & 3 Mio. Produkte', '#8fe9f0'],
+              [LineChart, 'Gewicht, Bauchumfang & Prognose', '#b49bff'],
+              [ShieldCheck, 'Privat: nichts verlässt dein Handy', '#c8f56a'],
             ].map(([Icon, text, color], i) => {
               const I = Icon as typeof ScanLine
               return (

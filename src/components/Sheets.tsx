@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Heart, Pencil, Trash2 } from 'lucide-react'
+import { AlertTriangle, Check, Heart, Pencil, Trash2 } from 'lucide-react'
 import { db, MEALS, round1, scale, type Entry, type Food, type Meal } from '../db'
 import { confirmDialog, fmt, NumInput, NutriScore, Ring, Segmented, Sheet } from './ui'
 import { haptic } from '../lib/native'
+import { checkNutrients } from '../lib/plausibility'
 
 export function MealChips({ meal, onChange }: { meal: Meal; onChange: (m: Meal) => void }) {
   return (
@@ -65,7 +66,38 @@ function NutrientPreview({ food, grams }: { food: Food; grams: number }) {
 }
 
 /** Menge wählen und eintragen */
-export function AmountSheet({ food, meal: initialMeal, onClose, onSave, onEdit, saveLabel = 'Eintragen', initialGrams }: {
+const LIQUID = /getränk|saft|bier|wein|sekt|cola|limo|schorle|milch|drink|smoothie|likör|schnaps|\bml\b/i
+export const isLiquid = (f: Pick<Food, 'name' | 'servingName'>) => LIQUID.test(f.name) || LIQUID.test(f.servingName ?? '')
+
+/** Warnt, wenn Kalorien und Makros nicht zusammenpassen (z. B. kJ statt kcal). */
+export function PlausibilityNote({ food, onChange, onEdit }: { food: Food; onChange: (patch: Partial<Food>) => void; onEdit?: () => void }) {
+  if (food.checked || food.source === 'recipe' || food.source === 'base') return null
+  const r = checkNutrients(food, { liquid: isLiquid(food) })
+  if (r.ok) return null
+  const persist = async (patch: Partial<Food>) => {
+    haptic('success')
+    onChange(patch)
+    if (food.id != null) await db.foods.update(food.id, patch)
+  }
+  return (
+    <div className="card tight" style={{ margin: 0, borderColor: r.level === 'error' ? 'rgba(255,93,93,0.4)' : 'rgba(255,190,107,0.35)', background: r.level === 'error' ? 'rgba(255,93,93,0.08)' : 'rgba(255,190,107,0.07)' }}>
+      <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
+        <AlertTriangle size={18} color={r.level === 'error' ? 'var(--danger)' : 'var(--warn)'} style={{ flexShrink: 0, marginTop: 2 }} />
+        <div className="grow">
+          <div className="small bold">{r.title}</div>
+          <div className="tiny text-2" style={{ marginTop: 2, lineHeight: 1.45 }}>{r.message}</div>
+          <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+            {r.fixKcal != null && <button className="btn sm primary" onClick={() => persist({ kcal: r.fixKcal!, checked: true })}>Auf {fmt(r.fixKcal)} kcal korrigieren</button>}
+            {onEdit && <button className="btn sm" onClick={onEdit}><Pencil size={14} /> Bearbeiten</button>}
+            <button className="btn sm ghost" onClick={() => persist({ checked: true })}><Check size={14} /> Stimmt so</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function AmountSheet({ food: foodIn, meal: initialMeal, onClose, onSave, onEdit, saveLabel = 'Eintragen', initialGrams }: {
   food: Food
   meal: Meal
   onClose: () => void
@@ -74,6 +106,8 @@ export function AmountSheet({ food, meal: initialMeal, onClose, onSave, onEdit, 
   saveLabel?: string
   initialGrams?: number
 }) {
+  const [patch, setPatch] = useState<Partial<Food>>({})
+  const food = { ...foodIn, ...patch }
   const hasServing = !!food.servingG
   const [unit, setUnit] = useState<'g' | 'portion'>(hasServing && !initialGrams ? 'portion' : 'g')
   const [qty, setQty] = useState<number | undefined>(initialGrams ?? (hasServing ? 1 : 100))
@@ -117,6 +151,8 @@ export function AmountSheet({ food, meal: initialMeal, onClose, onSave, onEdit, 
           </button>
           {onEdit && <button className="icon-btn" onClick={onEdit} aria-label="Bearbeiten"><Pencil size={18} /></button>}
         </div>
+
+        <PlausibilityNote food={food} onChange={(p) => { Object.assign(foodIn, p); setPatch((o) => ({ ...o, ...p })) }} onEdit={onEdit} />
 
         {hasServing && (
           <Segmented value={unit} onChange={changeUnit} options={[['portion', food.servingName ?? 'Portion'], ['g', 'Gramm']]} />

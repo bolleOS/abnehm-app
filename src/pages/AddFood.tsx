@@ -66,10 +66,10 @@ export default function AddFood({ date, meal, onClose, startScan }: { date: stri
   }
 
   const actions = [
-    { Icon: ScanLine, label: scanning ? 'Suche …' : 'Scannen', color: '#1fd1c4', onClick: scan },
-    { Icon: Zap, label: 'Schnell', color: '#ffc23d', onClick: () => setQuick(true) },
-    { Icon: PenLine, label: 'Eigenes', color: '#8a7dff', onClick: () => setEditor({}) },
-    { Icon: ChefHat, label: 'Rezept', color: '#ff5fa2', onClick: () => setRecipe({}) },
+    { Icon: ScanLine, label: scanning ? 'Suche …' : 'Scannen', color: '#8fe9f0', onClick: scan },
+    { Icon: Zap, label: 'Schnell', color: '#8fe9f0', onClick: () => setQuick(true) },
+    { Icon: PenLine, label: 'Eigenes', color: '#b49bff', onClick: () => setEditor({}) },
+    { Icon: ChefHat, label: 'Rezept', color: '#ff7a5c', onClick: () => setRecipe({}) },
   ]
 
   return (

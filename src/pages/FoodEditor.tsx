@@ -1,3 +1,4 @@
+import { checkNutrients } from '../lib/plausibility'
 import { useState } from 'react'
 import { db, round1, type Food } from '../db'
 import { confirmDialog, NumInput, Screen, Segmented, toast } from '../components/ui'
@@ -36,6 +37,7 @@ export default function FoodEditor({ food, barcode, onClose, onSaved }: {
       fat: round1((fat ?? 0) * f),
       servingG: servingG || undefined,
       servingName: servingG ? servingName.trim() || 'Portion' : undefined,
+      checked: true,
       source: food?.source === 'off' || food?.source === 'base' ? food.source : food?.source ?? 'custom',
     }
     if (food?.id != null) {
@@ -79,6 +81,7 @@ export default function FoodEditor({ food, barcode, onClose, onSaved }: {
             </div>
           </div>
           <div className="field"><label>Kalorien (kcal) {unit}</label><NumInput value={kcal} onChange={setKcal} /></div>
+          <LiveCheck kcal={kcal} protein={protein} carbs={carbs} fat={fat} factor={mode === 'portion' && servingG ? 100 / servingG : 1} />
           <div className="grid3">
             <div className="field"><label>Protein</label><NumInput value={protein} onChange={setProtein} suffix="g" /></div>
             <div className="field"><label>Kohlenh.</label><NumInput value={carbs} onChange={setCarbs} suffix="g" /></div>
@@ -91,4 +94,11 @@ export default function FoodEditor({ food, barcode, onClose, onSaved }: {
       </div>
     </Screen>
   )
+}
+
+function LiveCheck({ kcal, protein, carbs, fat, factor }: { kcal?: number; protein?: number; carbs?: number; fat?: number; factor: number }) {
+  if (kcal == null || protein == null || carbs == null || fat == null) return null
+  const r = checkNutrients({ kcal: kcal * factor, protein: protein * factor, carbs: carbs * factor, fat: fat * factor })
+  if (r.ok) return <div className="tiny" style={{ color: 'var(--accent)' }}>✓ Kalorien passen zu den Makros (≈ {r.expected} kcal)</div>
+  return <div className="tiny" style={{ color: r.level === 'error' ? 'var(--danger)' : 'var(--warn)', lineHeight: 1.45 }}><b>{r.title}.</b> {r.message}</div>
 }

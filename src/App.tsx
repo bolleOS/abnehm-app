@@ -88,10 +88,10 @@ export default function App() {
           <Sheet onClose={() => setMenu(false)}>
             <h2 style={{ marginBottom: 14 }}>Was möchtest du eintragen?</h2>
             <div className="grid2">
-              <QuickTile Icon={UtensilsCrossed} label="Essen" sub="Suchen & eintragen" color="#34e07a" onClick={() => run({ kind: 'food', meal: mealForNow() })} />
-              <QuickTile Icon={ScanLine} label="Scannen" sub="Barcode" color="#1fd1c4" onClick={() => run({ kind: 'food', meal: mealForNow(), scan: true })} />
-              <QuickTile Icon={Scale} label="Gewicht" sub="Heute wiegen" color="#8a7dff" onClick={() => run({ kind: 'weight' })} />
-              <QuickTile Icon={Ruler} label="Bauchumfang" sub="In cm messen" color="#ff5fa2" onClick={() => run({ kind: 'waist' })} />
+              <QuickTile Icon={UtensilsCrossed} label="Essen" sub="Suchen & eintragen" color="#c8f56a" onClick={() => run({ kind: 'food', meal: mealForNow() })} />
+              <QuickTile Icon={ScanLine} label="Scannen" sub="Barcode" color="#8fe9f0" onClick={() => run({ kind: 'food', meal: mealForNow(), scan: true })} />
+              <QuickTile Icon={Scale} label="Gewicht" sub="Heute wiegen" color="#b49bff" onClick={() => run({ kind: 'weight' })} />
+              <QuickTile Icon={Ruler} label="Bauchumfang" sub="In cm messen" color="#ff7a5c" onClick={() => run({ kind: 'waist' })} />
               <QuickTile Icon={Droplets} label="Wasser" sub="+ 250 ml" color="#38c6ff" onClick={async () => {
                 const d = todayStr()
                 const cur = (await db.water.get(d))?.value ?? 0
@@ -99,7 +99,7 @@ export default function App() {
                 haptic('success')
                 setMenu(false)
               }} />
-              <QuickTile Icon={Zap} label="Schnell" sub="Nur Kalorien" color="#ffc23d" onClick={() => run({ kind: 'quick' })} />
+              <QuickTile Icon={Zap} label="Schnell" sub="Nur Kalorien" color="#8fe9f0" onClick={() => run({ kind: 'quick' })} />
             </div>
           </Sheet>
         )}

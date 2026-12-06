@@ -58,8 +58,8 @@ export default function Settings({ profile }: { profile: Profile }) {
       </div>
 
       <Group title="Ziele">
-        <Item Icon={Target} color="#34e07a" title="Tagesziel" sub={`${fmt(t.kcal)} kcal · P ${t.protein} · K ${t.carbs} · F ${t.fat} g${profile.customTargets ? ' · manuell' : ''}`} onClick={() => setOpen('targets')} />
-        <Item Icon={UserRound} color="#8a7dff" title="Profil & neu berechnen" sub={`${fmt(profile.paceKg, 2)} kg pro Woche`} onClick={() => setOpen('profile')} />
+        <Item Icon={Target} color="#c8f56a" title="Tagesziel" sub={`${fmt(t.kcal)} kcal · P ${t.protein} · K ${t.carbs} · F ${t.fat} g${profile.customTargets ? ' · manuell' : ''}`} onClick={() => setOpen('targets')} />
+        <Item Icon={UserRound} color="#b49bff" title="Profil & neu berechnen" sub={`${fmt(profile.paceKg, 2)} kg pro Woche`} onClick={() => setOpen('profile')} />
         <div className="setting">
           <span className="ico" style={{ color: '#38c6ff' }}><Droplets size={19} /></span>
           <div className="grow"><div className="bold small">Wasserziel</div><div className="tiny muted">{fmt(profile.waterGoalMl / 1000, 2)} Liter am Tag</div></div>
@@ -70,13 +70,13 @@ export default function Settings({ profile }: { profile: Profile }) {
 
       <Group title="Erinnerungen">
         <div className="setting">
-          <span className="ico" style={{ color: '#8a7dff' }}><Scale size={19} /></span>
-          <div className="grow"><div className="bold small">Morgens wiegen</div><div className="tiny muted">täglich · sonntags Bauch</div></div>
-          {rem.weigh.on && <input type="time" className="input" style={{ width: 82, minHeight: 36, padding: '4px 8px', fontSize: '0.9rem' }} value={rem.weigh.time} onChange={(e) => e.target.value && setRem({ ...rem, weigh: { ...rem.weigh, time: e.target.value } })} />}
+          <span className="ico" style={{ color: '#b49bff' }}><Scale size={19} /></span>
+          <div className="grow"><div className="bold small">Wiegen</div><div className="tiny muted">täglich · So. Bauch</div></div>
+          {rem.weigh.on && <input type="time" className="input time-input" style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: '0.9rem', borderRadius: 999 }} value={rem.weigh.time} onChange={(e) => e.target.value && setRem({ ...rem, weigh: { ...rem.weigh, time: e.target.value } })} />}
           <Switch on={rem.weigh.on} onChange={(on) => setRem({ ...rem, weigh: { ...rem.weigh, on } })} />
         </div>
         <div className="setting">
-          <span className="ico" style={{ color: '#34e07a' }}><UtensilsCrossed size={19} /></span>
+          <span className="ico" style={{ color: '#c8f56a' }}><UtensilsCrossed size={19} /></span>
           <div className="grow"><div className="bold small">Mahlzeiten eintragen</div><div className="tiny muted">13:30 und 20:00 Uhr</div></div>
           <Switch on={rem.meals.on} onChange={(on) => setRem({ ...rem, meals: { on } })} />
         </div>
@@ -89,13 +89,13 @@ export default function Settings({ profile }: { profile: Profile }) {
       </Group>
 
       <Group title="Lebensmittel & Wissen">
-        <Item Icon={Soup} color="#ff5fa2" title="Meine Lebensmittel & Rezepte" sub="Bearbeiten oder löschen" onClick={() => setOpen('foods')} />
-        <Item Icon={Lightbulb} color="#ffc23d" title="Tipps gegen Bauchfett" sub="Was wirklich hilft" onClick={() => setOpen('tips')} />
+        <Item Icon={Soup} color="#ff7a5c" title="Meine Lebensmittel & Rezepte" sub="Bearbeiten oder löschen" onClick={() => setOpen('foods')} />
+        <Item Icon={Lightbulb} color="#8fe9f0" title="Tipps gegen Bauchfett" sub="Was wirklich hilft" onClick={() => setOpen('tips')} />
       </Group>
 
       <Group title="App">
         <div className="setting">
-          <span className="ico" style={{ color: '#1fd1c4' }}><Sparkles size={19} /></span>
+          <span className="ico" style={{ color: '#8fe9f0' }}><Sparkles size={19} /></span>
           <div className="grow">
             <div className="bold small">Version {APP_VERSION}</div>
             <div className="tiny muted">
@@ -118,13 +118,13 @@ export default function Settings({ profile }: { profile: Profile }) {
             {state.s === 'checking' || state.s === 'web-downloading' ? <span className="spinner" style={{ width: 16, height: 16 }} /> : <RefreshCw size={15} />} Nach Updates schauen
           </button>
         )}
-        {news && <Item Icon={Info} color="#5b9dff" title="Was ist neu?" sub={`Version ${news.version}`} onClick={() => showNews(news)} />}
+        {news && <Item Icon={Info} color="#8c7bff" title="Was ist neu?" sub={`Version ${news.version}`} onClick={() => showNews(news)} />}
       </Group>
 
       <Group title="Daten">
         <div className="tiny muted" style={{ paddingBottom: 6 }}><Database size={12} /> Alles liegt nur auf deinem Handy. Mach ab und zu ein Backup (z. B. in Google Drive), damit beim Handywechsel nichts verloren geht.</div>
-        <Item Icon={Upload} color="#34e07a" title="Backup erstellen" sub="Als Datei speichern oder senden" onClick={() => exportBackup().then(() => haptic('success')).catch((e) => toast(String(e.message ?? e), false))} />
-        <Item Icon={Download} color="#5b9dff" title="Backup laden" sub="Ersetzt alle aktuellen Daten" onClick={() => fileRef.current?.click()} />
+        <Item Icon={Upload} color="#c8f56a" title="Backup erstellen" sub="Als Datei speichern oder senden" onClick={() => exportBackup().then(() => haptic('success')).catch((e) => toast(String(e.message ?? e), false))} />
+        <Item Icon={Download} color="#8c7bff" title="Backup laden" sub="Ersetzt alle aktuellen Daten" onClick={() => fileRef.current?.click()} />
         <Item Icon={Trash2} color="#ff5d5d" title="Alle Daten löschen" sub="Kann nicht rückgängig gemacht werden" onClick={async () => {
           if (!(await confirmDialog({ title: 'Wirklich alles löschen?', text: 'Alle Einträge, Gewichte, Fotos und Einstellungen werden gelöscht. Das kann nicht rückgängig gemacht werden.', ok: 'Alles löschen', danger: true }))) return
           await db.delete()

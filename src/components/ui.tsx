@@ -57,7 +57,7 @@ export function Sheet({ onClose, children }: { onClose: () => void; children: Re
 }
 
 /** Ring mit Farbverlauf */
-export function Ring({ value, max, size = 180, stroke = 16, colors = ['#b4f53c', '#34e07a', '#1fd1c4'], children, track = 'rgba(255,255,255,0.07)' }: {
+export function Ring({ value, max, size = 180, stroke = 16, colors = ['#ff7a5c', '#c98bff', '#8fe9f0'], children, track = 'rgba(255,255,255,0.07)' }: {
   value: number
   max: number
   size?: number
@@ -71,7 +71,7 @@ export function Ring({ value, max, size = 180, stroke = 16, colors = ['#b4f53c',
   const c = 2 * Math.PI * r
   const pct = max > 0 ? Math.min(value / max, 1) : 0
   const over = value > max * 1.02
-  const stops = over ? ['#ff8a3d', '#ff5d5d'] : colors
+  const stops = over ? ['#ff5d5d', '#ff2e63'] : colors
   return (
     <div className="ring-wrap" style={{ width: size, height: size }}>
       <svg width={size} height={size}>
@@ -188,7 +188,7 @@ export function toast(msg: string, ok = true) {
   document.querySelector('.toast')?.remove()
   const el = document.createElement('div')
   el.className = 'toast'
-  el.innerHTML = ok ? '<span style="color:#139b4c;font-weight:900">✓</span>' : '<span style="color:#d23b3b;font-weight:900">!</span>'
+  el.innerHTML = ok ? '<span style="color:#3d7a14;font-weight:900">✓</span>' : '<span style="color:#d23b3b;font-weight:900">!</span>'
   el.append(document.createTextNode(msg))
   document.body.appendChild(el)
   window.clearTimeout(toastTimer)

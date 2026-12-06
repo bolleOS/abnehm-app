@@ -7,6 +7,8 @@ import { db, todayStr, type Profile } from '../db'
 import { achievements, currentStreak, dailyTotals, longestStreak, type Achievement } from '../lib/stats'
 import { calculate } from '../lib/calc'
 import { fmt, Segmented, Sheet } from '../components/ui'
+import { TdeeCard, useCheckIn } from '../components/CheckIn'
+import { WrappedButton } from '../components/WrappedEntry'
 
 const tooltipStyle = { background: '#161c19', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 13 }
 
@@ -30,7 +32,10 @@ export default function Stats({ profile }: { profile: Profile }) {
     fat: logged.reduce((s, d) => s + d.fat, 0) / n,
   }
   const tdee = calculate({ sex: profile.sex, age: profile.age, heightCm: profile.heightCm, weightKg: latestWeight, goalWeight: profile.goalWeight, activity: profile.activity, sessionsPerWeek: profile.sessionsPerWeek, paceKg: profile.paceKg }).tdee
-  const deficit = past.reduce((s, d) => s + (tdee - d.kcal), 0)
+  // gemessener Verbrauch, sobald genug Daten da sind – sonst Formel
+  const checkIn = useCheckIn(profile)
+  const realTdee = checkIn?.result.ready ? checkIn.result.tdee : tdee
+  const deficit = past.reduce((s, d) => s + (realTdee - d.kcal), 0)
   const fatKg = Math.max(0, deficit / 7700)
   const inTarget = logged.filter((d) => Math.abs(d.kcal - t.kcal) <= t.kcal * 0.1).length
 
@@ -42,9 +47,9 @@ export default function Stats({ profile }: { profile: Profile }) {
 
   const pk = avg.protein * 4, ck = avg.carbs * 4, fk = avg.fat * 9
   const macroData = [
-    { name: 'Protein', value: pk, color: '#5b9dff' },
-    { name: 'Kohlenhydrate', value: ck, color: '#ffc23d' },
-    { name: 'Fett', value: fk, color: '#ff5fa2' },
+    { name: 'Protein', value: pk, color: '#8c7bff' },
+    { name: 'Kohlenhydrate', value: ck, color: '#8fe9f0' },
+    { name: 'Fett', value: fk, color: '#ff7a5c' },
   ]
   const macroTotal = pk + ck + fk || 1
   const unlocked = achs.filter((a) => a.on).length
@@ -62,11 +67,14 @@ export default function Stats({ profile }: { profile: Profile }) {
       </div>
 
       <div className="grid2" style={{ marginBottom: 14 }}>
-        <KPI Icon={Target} color="#34e07a" label="Ø Kalorien" value={fmt(avg.kcal)} sub={`Ziel ${fmt(t.kcal)}`} />
-        <KPI Icon={TrendingDown} color="#1fd1c4" label="Defizit ≈ Fett" value={`${fmt(fatKg, 1)} kg`} sub={past.length ? `${fmt(deficit)} kcal · ohne heute` : "ab morgen"} />
-        <KPI Icon={Flame} color="#ff8a3d" label="Serie" value={`${streaks.cur} ${streaks.cur === 1 ? 'Tag' : 'Tage'}`} sub={`Rekord ${streaks.best}`} />
-        <KPI Icon={Trophy} color="#ffc23d" label="Im Ziel" value={`${inTarget}/${logged.length}`} sub="Tage ±10 %" />
+        <KPI Icon={Target} color="#c8f56a" label="Ø Kalorien" value={fmt(avg.kcal)} sub={`Ziel ${fmt(t.kcal)}`} />
+        <KPI Icon={TrendingDown} color="#8fe9f0" label="Defizit ≈ Fett" value={`${fmt(fatKg, 1)} kg`} sub={past.length ? `${fmt(deficit)} kcal · ohne heute` : "ab morgen"} />
+        <KPI Icon={Flame} color="#5fc6e8" label="Serie" value={`${streaks.cur} ${streaks.cur === 1 ? 'Tag' : 'Tage'}`} sub={`Rekord ${streaks.best}`} />
+        <KPI Icon={Trophy} color="#8fe9f0" label="Im Ziel" value={`${inTarget}/${logged.length}`} sub="Tage ±10 %" />
       </div>
+
+      <WrappedButton profile={profile} />
+      <TdeeCard profile={profile} />
 
       <div className="card">
         <div className="card-head"><h2>Kalorien pro Tag</h2><span className="badge">Ziel {fmt(t.kcal)}</span></div>
@@ -76,8 +84,8 @@ export default function Stats({ profile }: { profile: Profile }) {
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={chart} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
               <defs>
-                <linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#b4f53c" /><stop offset="100%" stopColor="#1fd1c4" /></linearGradient>
-                <linearGradient id="baro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffc23d" /><stop offset="100%" stopColor="#ff5d5d" /></linearGradient>
+                <linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff7a5c" /><stop offset="100%" stopColor="#8fe9f0" /></linearGradient>
+                <linearGradient id="baro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8fe9f0" /><stop offset="100%" stopColor="#ff5d5d" /></linearGradient>
               </defs>
               <XAxis dataKey="label" stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} interval={range === 7 ? 0 : 4} />
               <YAxis stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} domain={[0, (m: number) => Math.ceil(Math.max(m, t.kcal) * 1.1 / 500) * 500]} />
@@ -106,9 +114,9 @@ export default function Stats({ profile }: { profile: Profile }) {
           </div>
           <div className="grow stack" style={{ gap: 10 }}>
             {[
-              ['Protein', avg.protein, t.protein, '#5b9dff', pk],
-              ['Kohlenhydrate', avg.carbs, t.carbs, '#ffc23d', ck],
-              ['Fett', avg.fat, t.fat, '#ff5fa2', fk],
+              ['Protein', avg.protein, t.protein, '#8c7bff', pk],
+              ['Kohlenhydrate', avg.carbs, t.carbs, '#8fe9f0', ck],
+              ['Fett', avg.fat, t.fat, '#ff7a5c', fk],
             ].map(([l, v, goal, c, k]) => (
               <div key={l as string}>
                 <div className="spread tiny">
@@ -163,7 +171,7 @@ function KPI({ Icon, color, label, value, sub }: { Icon: typeof Flame; color: st
         <span style={{ width: 28, height: 28, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${color}22`, color }}><Icon size={16} /></span>
         <span className="tiny muted bold">{label}</span>
       </div>
-      <div className="display num" style={{ fontSize: '1.45rem', fontWeight: 800 }}>{value}</div>
+      <div className="big-num num" style={{ fontSize: '1.9rem' }}>{value}</div>
       <div className="tiny muted num">{sub}</div>
     </div>
   )

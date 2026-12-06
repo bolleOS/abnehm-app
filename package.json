@@ -1,7 +1,7 @@
 {
   "name": "abnehm-app",
   "private": true,
-  "version": "2.0.8",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -22,19 +22,24 @@
     "@capacitor/share": "^8.0.3",
     "@capawesome-team/capacitor-file-opener": "^8.1.1",
     "@capgo/capacitor-updater": "^8.54.2",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "d3-contour": "^4.0.3",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "html-to-image": "^1.11.13",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "simplex-noise": "^4.0.3"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.3",
+    "@types/d3-contour": "^3.0.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
