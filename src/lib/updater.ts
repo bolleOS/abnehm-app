@@ -84,11 +84,13 @@ export async function downloadWebUpdate(m: UpdateManifest, onProgress?: (pct: nu
   const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
   const existing = (await CapacitorUpdater.list()).bundles.find((b) => b.version === m.version && b.status !== 'error')
   if (existing) {
+    rememberPending(m)
     await CapacitorUpdater.next({ id: existing.id })
     return existing.id
   }
   const sub = onProgress ? await CapacitorUpdater.addListener('download', (e) => onProgress(e.percent)) : null
   try {
+    rememberPending(m)
     const bundle = await CapacitorUpdater.download({ url: m.bundle, version: m.version, checksum: m.checksum })
     await CapacitorUpdater.next({ id: bundle.id })
     return bundle.id
@@ -100,6 +102,43 @@ export async function downloadWebUpdate(m: UpdateManifest, onProgress?: (pct: nu
 export async function applyNow(id: string) {
   const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
   await CapacitorUpdater.set({ id })
+}
+
+/* ---------- „Das ist neu“ ---------- */
+export interface NewsEntry { version: string; date: string; notes: string[] }
+const PENDING = 'update.pending'
+const SEEN = 'update.seen'
+const CURRENT = 'update.current'
+
+/** Merkt sich die Neuerungen eines geladenen Updates, damit sie nach dem Einspielen gezeigt werden können. */
+export function rememberPending(m: UpdateManifest) {
+  localStorage.setItem(PENDING, JSON.stringify({ version: m.version, date: m.date, notes: m.notes }))
+}
+
+/** Neuerungen des gerade aktiv gewordenen Updates, falls noch nicht gezeigt (ohne Nebenwirkung) */
+export function peekNews(): NewsEntry | null {
+  try {
+    const p: NewsEntry | null = JSON.parse(localStorage.getItem(PENDING) ?? 'null')
+    if (!p || p.version !== APP_VERSION) return null
+    localStorage.setItem(CURRENT, JSON.stringify(p))
+    return localStorage.getItem(SEEN) === p.version ? null : p
+  } catch {
+    return null
+  }
+}
+
+export function markNewsSeen(version: string) {
+  localStorage.setItem(SEEN, version)
+}
+
+/** Das zuletzt eingespielte Update (für „Was ist neu?“ und das Datum in den Einstellungen) */
+export function currentNews(): NewsEntry | null {
+  try {
+    const c: NewsEntry | null = JSON.parse(localStorage.getItem(CURRENT) ?? 'null')
+    return c && c.version === APP_VERSION ? c : null
+  } catch {
+    return null
+  }
 }
 
 /** Lädt die neue APK und öffnet den Android-Installer. */

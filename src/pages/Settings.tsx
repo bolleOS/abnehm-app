@@ -10,7 +10,7 @@ import { useUpdate } from '../components/UpdateBanner'
 import { exportBackup, haptic, importBackup, isNative } from '../lib/native'
 import { ACTIVITIES } from '../lib/calc'
 import { DEFAULT_REMINDERS, syncReminders } from '../lib/reminders'
-import { APP_VERSION } from '../lib/updater'
+import { APP_VERSION, currentNews } from '../lib/updater'
 import { TIPS } from '../lib/tips'
 import FoodEditor from './FoodEditor'
 import RecipeEditor from './RecipeEditor'
@@ -22,7 +22,8 @@ export default function Settings({ profile }: { profile: Profile }) {
   const counts = useLiveQuery(async () => ({ entries: await db.entries.count(), days: (await db.entries.orderBy('date').uniqueKeys()).length }), []) ?? { entries: 0, days: 0 }
   const t = profile.targets
   const rem = profile.reminders ?? DEFAULT_REMINDERS
-  const { state, check, apply } = useUpdate()
+  const { state, check, apply, showNews } = useUpdate()
+  const news = currentNews()
 
   const setRem = async (r: Reminders) => {
     await db.profile.update(1, { reminders: r })
@@ -98,29 +99,26 @@ export default function Settings({ profile }: { profile: Profile }) {
           <div className="grow">
             <div className="bold small">Version {APP_VERSION}</div>
             <div className="tiny muted">
-              {state.s === 'checking' && 'Suche nach Updates …'}
-              {state.s === 'uptodate' && 'Du bist auf dem neuesten Stand'}
+              {state.s === 'checking' && 'Ich schaue nach …'}
               {state.s === 'web-downloading' && `Update ${state.manifest.version} wird geladen … ${state.pct} %`}
-              {state.s === 'web-ready' && `Version ${state.manifest.version} ist bereit`}
-              {state.s === 'native' && `Version ${state.manifest.version} – neue App-Version nötig`}
+              {state.s === 'native' && `Großes Update ${state.manifest.version} – neue App nötig`}
               {state.s === 'native-downloading' && `Lädt … ${state.pct} %`}
-              {state.s === 'error' && 'Update-Server nicht erreichbar'}
-              {state.s === 'idle' && 'Updates kommen direkt in der App'}
+              {state.s === 'error' && 'Gerade kein Internet'}
+              {(state.s === 'idle' || state.s === 'uptodate' || state.s === 'web-ready') &&
+                (news ? `Update vom ${new Date(news.date).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} Uhr` : state.s === 'uptodate' ? 'Alles aktuell' : 'Updates kommen von allein')}
             </div>
           </div>
-          {state.s === 'web-ready' || state.s === 'native' ? (
-            <button className="btn sm primary" onClick={apply}>{state.s === 'native' ? <><Download size={15} /> Installieren</> : <><RefreshCw size={15} /> Neu starten</>}</button>
-          ) : (
-            <button className="btn sm" disabled={state.s === 'checking' || state.s === 'web-downloading' || state.s === 'native-downloading'} onClick={() => { haptic('light'); check(true) }}>
-              {state.s === 'checking' ? <span className="spinner" style={{ width: 16, height: 16 }} /> : <RefreshCw size={15} />} Prüfen
-            </button>
-          )}
         </div>
-        {'manifest' in state && state.manifest && state.manifest.notes.length > 0 && state.s !== 'uptodate' && (
-          <div className="small text-2" style={{ padding: '4px 0 6px 52px' }}>
-            {state.manifest.notes.map((n) => <div key={n}>• {n}</div>)}
-          </div>
+        {state.s === 'web-ready' ? (
+          <button className="btn primary block" style={{ marginTop: 6 }} onClick={() => { haptic('medium'); apply() }}><RefreshCw size={16} /> Update {state.manifest.version} jetzt einspielen</button>
+        ) : state.s === 'native' ? (
+          <button className="btn primary block" style={{ marginTop: 6 }} onClick={() => { haptic('medium'); apply() }}><Download size={16} /> Neue App-Version installieren</button>
+        ) : (
+          <button className="btn block" style={{ marginTop: 6 }} disabled={state.s === 'checking' || state.s === 'web-downloading' || state.s === 'native-downloading'} onClick={() => { haptic('light'); check(true) }}>
+            {state.s === 'checking' || state.s === 'web-downloading' ? <span className="spinner" style={{ width: 16, height: 16 }} /> : <RefreshCw size={15} />} Nach Updates schauen
+          </button>
         )}
+        {news && <Item Icon={Info} color="#5b9dff" title="Was ist neu?" sub={`Version ${news.version}`} onClick={() => showNews(news)} />}
       </Group>
 
       <Group title="Daten">

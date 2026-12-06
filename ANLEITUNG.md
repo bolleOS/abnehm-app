@@ -11,13 +11,17 @@ Eigene Kalorien-, Makro-, Gewichts- und Bauchumfang-App. Kein Abo, keine Werbung
 4. Bei der Xiaomi-Sicherheitsprüfung auf **Trotzdem installieren** tippen (die App ist nicht aus dem Play Store, deshalb die Warnung).
 5. Die alte Version muss nicht gelöscht werden – einfach drüber installieren, deine Daten bleiben erhalten.
 
-## Updates
+## Updates – wie bei Martha
 
-Ab Version 2 aktualisiert sich die App selbst:
+Ab Version 2 holt sich die App neue Versionen selbst aus dem Internet. Eine neue APK brauchst du nur in seltenen Fällen.
 
-- **Kleine Updates** (Design, Funktionen, Fehler) lädt die App beim Start leise im Hintergrund. Oben auf „Heute“ erscheint dann **„Neu starten“** – fertig.
-- **Große Updates** (neue Android-Rechte, neue Plugins) zeigen **„Installieren“**. Die App lädt die neue APK selbst herunter und öffnet den Android-Installer. Beim ersten Mal fragt Android, ob die Abnehm-App Apps installieren darf → erlauben, zurück, nochmal „Installieren“.
-- Manuell prüfen: **Profil → App → Prüfen**.
+- Die App schaut beim Öffnen nach, ob es etwas Neues gibt (höchstens alle 30 Minuten) und lädt es leise im Hintergrund.
+- Eingespielt wird es beim nächsten Öffnen, wenn die App mindestens drei Minuten zu war. So startet nie etwas mitten im Eintragen neu.
+- Danach öffnet sich einmal das Fenster **Das ist neu** mit allen Neuerungen. Unter **Profil → App → Was ist neu?** kannst du es wieder öffnen.
+- **Profil → App → Nach Updates schauen** holt ein Update sofort und spielt es gleich ein.
+- Essen, Gewicht, Fotos und Einstellungen bleiben bei einem Update unverändert.
+- Stürzt ein Update beim Start ab, geht die App von selbst zur letzten funktionierenden Version zurück.
+- Nur wenn sich der Android-Teil ändert (neues Plugin, neue Rechte, neues Symbol), erscheint auf „Heute“ **Großes Update → Installieren**. Die App lädt die neue APK selbst und öffnet den Android-Installer. Beim ersten Mal fragt Android, ob die Abnehm-App Apps installieren darf → erlauben, zurück, nochmal „Installieren“.
 
 ## Funktionen
 
@@ -29,13 +33,16 @@ Ab Version 2 aktualisiert sich die App selbst:
 - **Erinnerungen:** Wiegen, Mahlzeiten, Wasser
 - **Backup:** Profil → Daten → Backup erstellen (unbedingt ab und zu machen!)
 
-## Neue Version veröffentlichen (am Mac)
+## Update veröffentlichen (am Mac)
+
+Doppelklick auf **`Update-veroeffentlichen.command`** im Projektordner, die Neuerungen eintippen (eine pro Zeile, leere Zeile = fertig) – fertig. Das Skript prüft den Code, baut das Update, lädt es auf GitHub hoch, und die App holt es sich beim nächsten Öffnen.
+
+Oder im Terminal:
 
 ```bash
 npm run release -- "Was ist neu 1" "Was ist neu 2"
 ```
 
-Das baut alles, erhöht die Version, lädt das Update auf GitHub hoch – die App holt es sich beim nächsten Start.
 Wenn Android-Teile geändert wurden (neues Plugin, neue Rechte), stattdessen:
 
 ```bash
