@@ -22,6 +22,8 @@ export interface UpdateManifest {
   date: string
   notes: string[]
   bundle: string
+  /** SHA-256 des Bundle-Zips (vom Update-Plugin verlangt) */
+  checksum?: string
   apk: string
 }
 
@@ -87,7 +89,7 @@ export async function downloadWebUpdate(m: UpdateManifest, onProgress?: (pct: nu
   }
   const sub = onProgress ? await CapacitorUpdater.addListener('download', (e) => onProgress(e.percent)) : null
   try {
-    const bundle = await CapacitorUpdater.download({ url: m.bundle, version: m.version })
+    const bundle = await CapacitorUpdater.download({ url: m.bundle, version: m.version, checksum: m.checksum })
     await CapacitorUpdater.next({ id: bundle.id })
     return bundle.id
   } finally {

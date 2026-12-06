@@ -7,6 +7,7 @@
  *   Optionen: --minor / --major (sonst wird die letzte Stelle erhöht), --version=x.y.z, --dry (nichts hochladen)
  */
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -61,6 +62,7 @@ const manifest = {
   date: new Date().toISOString(),
   notes: notes.length ? notes : ['Verbesserungen und Fehlerbehebungen'],
   bundle: `${base}/bundle-${version}.zip`,
+  checksum: createHash('sha256').update(readFileSync(`release/bundle-${version}.zip`)).digest('hex'),
   apk: `${base}/Abnehm-App.apk`,
 }
 writeFileSync('release/update.json', JSON.stringify(manifest, null, 2))

@@ -51,7 +51,7 @@ export default function App() {
   }, [])
 
   if (profile === null) return null
-  if (!profile) return <Onboarding />
+  if (!profile) return <UpdateProvider><Onboarding /></UpdateProvider>
 
   const go = (t: Tab) => {
     if (t !== tab) haptic('light')
