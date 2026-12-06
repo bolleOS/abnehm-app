@@ -79,20 +79,19 @@ export async function markAppReady() {
   }
 }
 
-/** Lädt das Web-Update herunter. Es wird beim nächsten Start aktiv – oder sofort mit applyNow(). */
+/**
+ * Lädt das Web-Update herunter. Eingespielt wird es erst beim nächsten Kaltstart
+ * oder wenn die App mindestens 3 Minuten weg war (siehe UpdateProvider) – oder sofort mit applyNow().
+ * Bewusst kein CapacitorUpdater.next(): das würde schon beim kurzen App-Wechsel neu laden.
+ */
 export async function downloadWebUpdate(m: UpdateManifest, onProgress?: (pct: number) => void) {
   const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
   const existing = (await CapacitorUpdater.list()).bundles.find((b) => b.version === m.version && b.status !== 'error')
-  if (existing) {
-    rememberPending(m)
-    await CapacitorUpdater.next({ id: existing.id })
-    return existing.id
-  }
+  rememberPending(m)
+  if (existing) return existing.id
   const sub = onProgress ? await CapacitorUpdater.addListener('download', (e) => onProgress(e.percent)) : null
   try {
-    rememberPending(m)
     const bundle = await CapacitorUpdater.download({ url: m.bundle, version: m.version, checksum: m.checksum })
-    await CapacitorUpdater.next({ id: bundle.id })
     return bundle.id
   } finally {
     await sub?.remove()
@@ -102,6 +101,25 @@ export async function downloadWebUpdate(m: UpdateManifest, onProgress?: (pct: nu
 export async function applyNow(id: string) {
   const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
   await CapacitorUpdater.set({ id })
+}
+
+/**
+ * Beim Kaltstart: Liegt ein fertig geladenes Update bereit, wird es sofort aktiviert,
+ * bevor die Oberfläche erscheint. Gibt true zurück, wenn die App gleich neu lädt.
+ */
+export async function applyPendingOnStart(): Promise<boolean> {
+  if (!isNative) return false
+  try {
+    const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
+    const ready = (await CapacitorUpdater.list()).bundles
+      .filter((b) => b.status !== 'error' && compareVersions(b.version, APP_VERSION) > 0)
+      .sort((a, b) => compareVersions(b.version, a.version))[0]
+    if (!ready) return false
+    await CapacitorUpdater.set({ id: ready.id })
+    return true
+  } catch {
+    return false
+  }
 }
 
 /* ---------- „Das ist neu“ ---------- */
