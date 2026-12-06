@@ -73,7 +73,7 @@ if (dry) {
 
 // 5) Commit, Tag, Release
 sh('git add -A')
-sh(`git commit -q -m "Release v${version}" -m "${manifest.notes.join('\n').replace(/"/g, "'")}"`)
+try { execSync('git diff --cached --quiet') } catch { sh(`git commit -q -m "Release v${version}" -m "${manifest.notes.join('\n').replace(/"/g, "'")}"`) }
 sh(`git tag v${version}`)
 sh('git push -q origin HEAD --tags')
 const notesMd = manifest.notes.map((n) => `- ${n}`).join('\n')
