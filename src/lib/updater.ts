@@ -1,0 +1,122 @@
+import { CapacitorHttp } from '@capacitor/core'
+import { isNative } from './native'
+
+/**
+ * In-App-Updates über GitHub Releases.
+ *
+ * Jede Veröffentlichung (scripts/release.mjs) hängt an ein Release:
+ *  - update.json  (Manifest, siehe UpdateManifest)
+ *  - bundle-<version>.zip  (Web-Code, wird ohne neue APK eingespielt)
+ *  - Abnehm-App.apk  (nur nötig, wenn sich nativer Code geändert hat)
+ */
+export const REPO = 'bolleOS/abnehm-app'
+const MANIFEST_URL = `https://github.com/${REPO}/releases/latest/download/update.json`
+
+export const APP_VERSION: string = __APP_VERSION__
+/** Native Build-Nummer, mit der dieser Web-Code gebaut wurde */
+export const BUILT_FOR_NATIVE: number = __NATIVE_BUILD__
+
+export interface UpdateManifest {
+  version: string
+  build: number
+  date: string
+  notes: string[]
+  bundle: string
+  apk: string
+}
+
+export type UpdateCheck =
+  | { kind: 'none'; manifest?: UpdateManifest }
+  | { kind: 'web'; manifest: UpdateManifest }
+  | { kind: 'native'; manifest: UpdateManifest }
+
+export function compareVersions(a: string, b: string) {
+  const pa = a.split('.').map(Number)
+  const pb = b.split('.').map(Number)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0)
+    if (d !== 0) return d > 0 ? 1 : -1
+  }
+  return 0
+}
+
+export async function nativeBuild(): Promise<number> {
+  if (!isNative) return BUILT_FOR_NATIVE
+  const { App } = await import('@capacitor/app')
+  return Number((await App.getInfo()).build) || 0
+}
+
+async function fetchManifest(): Promise<UpdateManifest> {
+  const url = `${MANIFEST_URL}?t=${Date.now()}`
+  if (isNative) {
+    const res = await CapacitorHttp.get({ url, responseType: 'json', connectTimeout: 10000, readTimeout: 10000 })
+    if (res.status !== 200) throw new Error(`Update-Server antwortet nicht (${res.status})`)
+    return typeof res.data === 'string' ? JSON.parse(res.data) : res.data
+  }
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Update-Server antwortet nicht (${res.status})`)
+  return res.json()
+}
+
+export async function checkForUpdate(): Promise<UpdateCheck> {
+  const m = await fetchManifest()
+  const build = await nativeBuild()
+  if (m.build > build) return { kind: 'native', manifest: m }
+  if (compareVersions(m.version, APP_VERSION) > 0) return { kind: 'web', manifest: m }
+  return { kind: 'none', manifest: m }
+}
+
+/** Muss bei jedem Start aufgerufen werden, sonst rollt das Plugin ein neues Update als fehlerhaft zurück. */
+export async function markAppReady() {
+  if (!isNative) return
+  try {
+    const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
+    await CapacitorUpdater.notifyAppReady()
+  } catch {
+    /* Plugin nicht vorhanden */
+  }
+}
+
+/** Lädt das Web-Update herunter. Es wird beim nächsten Start aktiv – oder sofort mit applyNow(). */
+export async function downloadWebUpdate(m: UpdateManifest, onProgress?: (pct: number) => void) {
+  const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
+  const existing = (await CapacitorUpdater.list()).bundles.find((b) => b.version === m.version && b.status !== 'error')
+  if (existing) {
+    await CapacitorUpdater.next({ id: existing.id })
+    return existing.id
+  }
+  const sub = onProgress ? await CapacitorUpdater.addListener('download', (e) => onProgress(e.percent)) : null
+  try {
+    const bundle = await CapacitorUpdater.download({ url: m.bundle, version: m.version })
+    await CapacitorUpdater.next({ id: bundle.id })
+    return bundle.id
+  } finally {
+    await sub?.remove()
+  }
+}
+
+export async function applyNow(id: string) {
+  const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
+  await CapacitorUpdater.set({ id })
+}
+
+/** Lädt die neue APK und öffnet den Android-Installer. */
+export async function installApk(m: UpdateManifest, onProgress?: (pct: number) => void) {
+  const { Filesystem, Directory } = await import('@capacitor/filesystem')
+  const { FileOpener } = await import('@capawesome-team/capacitor-file-opener')
+  const sub = onProgress
+    ? await Filesystem.addListener('progress', (p) => p.contentLength > 0 && onProgress(Math.round((p.bytes / p.contentLength) * 100)))
+    : null
+  try {
+    const res = await Filesystem.downloadFile({
+      url: m.apk,
+      path: `Abnehm-App-${m.version}.apk`,
+      directory: Directory.Cache,
+      progress: !!onProgress,
+    })
+    if (!res.path) throw new Error('Download fehlgeschlagen')
+    await FileOpener.openFile({ path: res.path, mimeType: 'application/vnd.android.package-archive' })
+  } finally {
+    await sub?.remove()
+  }
+}

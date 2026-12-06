@@ -1,0 +1,92 @@
+import type { Food } from '../db'
+
+// Durchschnittswerte pro 100 g, gerundet (Quelle: übliche Nährwerttabellen).
+// [Name, kcal, Protein, Kohlenhydrate, Fett, Portion g?, Portionsname?]
+type Row = [string, number, number, number, number, number?, string?]
+
+const rows: Row[] = [
+  // Brot & Getreide
+  ['Brötchen (Weizen)', 270, 9, 53, 1.5, 55, '1 Brötchen'],
+  ['Vollkornbrot', 215, 7, 39, 1.5, 50, '1 Scheibe'],
+  ['Toastbrot', 260, 8, 48, 3.5, 25, '1 Scheibe'],
+  ['Haferflocken', 370, 13.5, 59, 7, 50, '1 Portion'],
+  ['Müsli (ohne Zucker)', 360, 10, 60, 7, 60, '1 Portion'],
+  ['Nudeln (gekocht)', 150, 5.5, 30, 0.8, 250, '1 Teller'],
+  ['Nudeln (roh)', 355, 12.5, 71, 1.5, 125, '1 Portion'],
+  ['Reis (gekocht)', 130, 2.7, 28, 0.3, 200, '1 Portion'],
+  ['Reis (roh)', 350, 7, 78, 0.6, 75, '1 Portion'],
+  ['Kartoffeln (gekocht)', 75, 2, 16, 0.1, 200, '1 Portion'],
+  ['Pommes frites', 290, 3.4, 36, 15, 150, '1 Portion'],
+  ['Wrap / Tortilla', 300, 8, 50, 7, 60, '1 Wrap'],
+  // Milchprodukte & Eier
+  ['Ei (Größe M)', 155, 13, 1, 11, 60, '1 Ei'],
+  ['Magerquark', 67, 12, 4, 0.3, 250, '1 Becher'],
+  ['Skyr natur', 63, 11, 4, 0.2, 150, '1 Portion'],
+  ['Hüttenkäse', 98, 12.5, 3, 4.3, 200, '1 Becher'],
+  ['Joghurt 1,5 %', 50, 4, 5, 1.5, 150, '1 Portion'],
+  ['Milch 1,5 %', 47, 3.4, 4.9, 1.5, 250, '1 Glas'],
+  ['Milch 3,5 %', 64, 3.3, 4.8, 3.5, 250, '1 Glas'],
+  ['Gouda', 360, 25, 0, 29, 20, '1 Scheibe'],
+  ['Käse light (16 %)', 270, 30, 0, 16, 20, '1 Scheibe'],
+  ['Mozzarella', 250, 18, 1, 19, 125, '1 Kugel'],
+  ['Butter', 740, 0.7, 0.6, 83, 10, '1 Portion'],
+  ['Frischkäse light', 140, 10, 4, 9, 30, '1 Portion'],
+  // Fleisch, Fisch, Wurst
+  ['Hähnchenbrust (roh)', 105, 23.5, 0, 1, 150, '1 Filet'],
+  ['Putenbrust (roh)', 105, 24, 0, 1, 150, '1 Filet'],
+  ['Rinderhack (roh)', 250, 18, 0, 20, 125, '1 Portion'],
+  ['Hackfleisch gemischt (roh)', 260, 17, 0, 21, 125, '1 Portion'],
+  ['Thunfisch (Dose, eigener Saft)', 110, 25, 0, 1, 130, '1 Dose'],
+  ['Lachs (roh)', 200, 20, 0, 13, 125, '1 Filet'],
+  ['Kochschinken', 115, 20, 1, 3.5, 20, '1 Scheibe'],
+  ['Putenbrustaufschnitt', 105, 21, 1.5, 1.5, 20, '1 Scheibe'],
+  ['Salami', 400, 22, 1, 34, 10, '1 Scheibe'],
+  ['Leberkäse', 300, 12, 1, 27, 100, '1 Scheibe'],
+  ['Bratwurst', 300, 13, 1, 27, 100, '1 Wurst'],
+  ['Wiener Würstchen', 260, 13, 1, 23, 50, '1 Würstchen'],
+  // Gemüse & Obst
+  ['Apfel', 54, 0.3, 12, 0.2, 150, '1 Apfel'],
+  ['Banane', 93, 1.2, 20, 0.2, 120, '1 Banane'],
+  ['Orange', 47, 1, 9, 0.2, 150, '1 Orange'],
+  ['Erdbeeren', 32, 0.7, 5.5, 0.4, 150, '1 Schale'],
+  ['Weintrauben', 70, 0.7, 16, 0.2, 100, '1 Handvoll'],
+  ['Tomate', 18, 1, 2.6, 0.2, 80, '1 Tomate'],
+  ['Gurke', 12, 0.6, 1.8, 0.2, 200, '1/2 Gurke'],
+  ['Paprika', 30, 1, 5, 0.4, 150, '1 Paprika'],
+  ['Brokkoli', 34, 3.8, 3, 0.4, 200, '1 Portion'],
+  ['Karotten', 36, 0.9, 7, 0.2, 80, '1 Karotte'],
+  ['Salat (Blattsalat)', 15, 1.3, 1.5, 0.2, 100, '1 Schüssel'],
+  ['Tiefkühlgemüse-Mix', 45, 2.5, 6, 0.5, 250, '1 Portion'],
+  // Sonstiges
+  ['Olivenöl', 880, 0, 0, 100, 10, '1 EL'],
+  ['Erdnussbutter', 600, 25, 15, 50, 15, '1 EL'],
+  ['Nüsse (Mix)', 620, 18, 12, 54, 30, '1 Handvoll'],
+  ['Proteinpulver (Whey)', 380, 75, 8, 5, 30, '1 Shake'],
+  ['Proteinriegel', 360, 33, 30, 12, 55, '1 Riegel'],
+  ['Döner Kebab', 215, 11, 20, 10, 400, '1 Döner'],
+  ['Pizza (Tiefkühl, Salami)', 260, 11, 28, 11, 350, '1 Pizza'],
+  ['Currywurst mit Soße', 230, 9, 10, 17, 250, '1 Portion'],
+  ['Schokolade (Vollmilch)', 540, 7, 57, 31, 25, '1 Riegel (25 g)'],
+  ['Chips', 540, 6, 50, 34, 50, '1 Handvoll (50 g)'],
+  ['Gummibärchen', 340, 7, 77, 0.5, 25, '1 kleine Hand'],
+  // Getränke (pro 100 ml)
+  ['Cola', 42, 0, 10.6, 0, 330, '1 Dose'],
+  ['Cola Zero', 0.3, 0, 0, 0, 330, '1 Dose'],
+  ['Orangensaft', 45, 0.7, 9, 0.2, 250, '1 Glas'],
+  ['Apfelschorle', 25, 0.1, 5.5, 0, 500, '1 Flasche'],
+  ['Bier (Pils)', 42, 0.5, 3, 0, 500, '1 Flasche'],
+  ['Alkoholfreies Bier', 25, 0.4, 5, 0, 500, '1 Flasche'],
+  ['Energy Drink', 46, 0, 11, 0, 250, '1 Dose'],
+  ['Kaffee mit Milch', 15, 1, 1.5, 0.5, 250, '1 Tasse'],
+]
+
+export const BASE_FOODS: Food[] = rows.map(([name, kcal, protein, carbs, fat, servingG, servingName]) => ({
+  name,
+  kcal,
+  protein,
+  carbs,
+  fat,
+  servingG,
+  servingName,
+  source: 'base',
+}))

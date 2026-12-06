@@ -1,0 +1,16 @@
+export const TIPS: [string, string][] = [
+  ['Bauchfett geht über das Defizit', 'Gezielt nur am Bauch abnehmen geht nicht – auch nicht mit Sit-ups. Das gute: das ungesunde Fett um die Organe geht meist zuerst.'],
+  ['Protein zuerst', 'Starte jede Mahlzeit mit der Eiweißquelle. Macht schneller satt und schützt deine Muskeln beim Abnehmen.'],
+  ['Getränke checken', 'Cola, Energy, Saft und Bier sind versteckte Kalorien. Zero-Varianten oder Schorle sparen schnell 300–500 kcal am Tag.'],
+  ['Brotdose statt Heiße Theke', 'Bei der Arbeit vorbereitetes Essen mitnehmen. Einmal eingetragen, ist es unter „Zuletzt“ sofort wieder da.'],
+  ['Die Waage schwankt', 'Wasser und Salz bewegen das Gewicht um 1–2 kg am Tag, nach Fußball sowieso. Schau auf den 7-Tage-Schnitt.'],
+  ['Bauch messen lohnt sich', 'Wenn die Waage stagniert, geht der Bauchumfang oft trotzdem zurück. Einmal pro Woche messen.'],
+  ['Krafttraining dazu', '2× pro Woche Kniebeugen, Liegestütze, Rudern: hält die Muskeln, und die sieht man am Ende am Bauch.'],
+  ['Schlaf ist Abnehm-Werkzeug', 'Wenig Schlaf macht Heißhunger auf Süßes. 7–8 Stunden helfen spürbar.'],
+  ['Nicht perfekt, sondern dauerhaft', 'Ein Pizza-Abend macht nichts kaputt. Eintragen und morgen normal weitermachen.'],
+  ['Magerquark ist dein Freund', '250 g Magerquark haben 30 g Protein für nur ~170 kcal. Mit Beeren oder Kakao wie Dessert.'],
+  ['Gemüse auffüllen', 'Den halben Teller mit Gemüse füllen: viel Volumen, wenig Kalorien, länger satt.'],
+  ['Nach dem Training', 'Nach dem Fußball eine Portion Protein (Skyr, Shake, Hähnchen) hilft der Regeneration.'],
+  ['Langsam essen', 'Das Sättigungsgefühl kommt nach ~20 Minuten. Wer langsamer isst, isst automatisch weniger.'],
+  ['Wochenenden einplanen', 'Unter der Woche ein paar Kalorien sparen gibt Spielraum für Samstagabend.'],
+]

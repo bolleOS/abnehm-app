@@ -1,0 +1,9 @@
+node_modules
+dist
+android/app/build
+android/.gradle
+*.apk
+release
+tsconfig.tsbuildinfo
+.DS_Store
+.claude/settings.local.json
