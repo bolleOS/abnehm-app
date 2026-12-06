@@ -380,7 +380,7 @@ body.scanner-active #root { visibility: hidden; }
 .scanner { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; }
 .scanner .shade { position: absolute; inset: 0; box-shadow: 0 0 0 9999px rgba(0,0,0,0.55); pointer-events: none; }
 .scanner .frame {
-  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  position: absolute; left: 0; right: 0; margin: 0 auto; top: calc(42% - 95px);
   width: min(78vw, 340px); height: 190px; border-radius: 24px;
   box-shadow: 0 0 0 9999px rgba(0,0,0,0.6);
 }
