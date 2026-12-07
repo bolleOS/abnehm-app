@@ -6,7 +6,7 @@ import type { Profile } from '../db'
 import { computeWeekWrap, weekKey } from '../lib/wrapped'
 import { haptic } from '../lib/native'
 import { useCheckIn } from './CheckIn'
-import { Aura, Topo } from './Art'
+import { Thermal } from './Art'
 
 const WeekWrapped = lazy(() => import('./WeekWrapped'))
 const SEEN = 'wrapped.seen'
@@ -31,15 +31,12 @@ export function WrappedTeaser({ profile }: { profile: Profile }) {
   return (
     <>
       {!seen && (
-        <motion.button className="card hero pressable" style={{ width: '100%', textAlign: 'left', minHeight: 190, padding: 22 }} onClick={start}
-          initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
-          <Aura colors={['#ff7a5c', '#c98bff', '#8fe9f0']} />
-          <Topo seed={3} energy={0.7} opacity={0.3} />
-          <div className="spread" style={{ alignItems: 'flex-start' }}>
-            <div className="eyebrow" style={{ color: 'rgba(255,255,255,0.9)' }}>Neu · Wochen-Rückblick</div>
-            <span className="icon-btn round" style={{ background: 'var(--bone)', color: '#0b0b0d', border: 'none', width: 46, height: 46 }}><Play size={20} fill="#0b0b0d" /></span>
-          </div>
-          <div className="wrap-type" style={{ fontSize: '3.4rem', color: '#fff', marginTop: 18 }}>Deine Woche<br />ist da</div>
+        <motion.button className="card hero pressable" style={{ width: '100%', padding: '96px 22px 22px', textAlign: 'center' }} onClick={start}
+          initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}>
+          <Thermal seed={3} edge="top" reach={0.62} live speed={0.8} />
+          <div className="wrap-type" style={{ fontSize: '1.55rem', color: 'var(--lilac)' }}>Deine Woche<br />ist da</div>
+          <div className="small text-2" style={{ margin: '6px 0 16px' }}>Dein Rückblick wartet auf dich.</div>
+          <span className="btn primary sm" style={{ padding: '8px 20px' }}><Play size={14} fill="currentColor" /> Los geht’s</span>
         </motion.button>
       )}
       <AnimatePresence>
@@ -60,7 +57,7 @@ export function WrappedButton({ profile }: { profile: Profile }) {
   if (!wrap) return null
   return (
     <>
-      <button className="btn aura-btn block" style={{ marginBottom: 14 }} onClick={() => { haptic('medium'); setOpen(true) }}>
+      <button className="btn lime block" style={{ marginBottom: 12 }} onClick={() => { haptic('medium'); setOpen(true) }}>
         <Play size={17} fill="currentColor" /> Wochen-Rückblick ansehen
       </button>
       <AnimatePresence>

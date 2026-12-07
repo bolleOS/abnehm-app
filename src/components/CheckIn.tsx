@@ -5,7 +5,7 @@ import { ArrowRight, Info, Sparkles } from 'lucide-react'
 import type { Profile } from '../db'
 import { applyCheckIn, computeCheckIn, type CheckIn } from '../lib/checkin'
 import { haptic } from '../lib/native'
-import { Aura, Topo } from './Art'
+import { Thermal } from './Art'
 import { fmt, Sheet, toast } from './ui'
 
 export function useCheckIn(profile: Profile) {
@@ -25,12 +25,11 @@ export function CheckInCard({ profile }: { profile: Profile }) {
       <>
         <motion.button className="card hero pressable" style={{ width: '100%', textAlign: 'left', padding: 20 }} onClick={() => { haptic('light'); setOpen(true) }}
           initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <Aura />
-          <Topo seed={42} energy={0.5} opacity={0.28} />
-          <div className="eyebrow" style={{ color: 'rgba(255,255,255,0.85)' }}>Wochen-Check-in</div>
-          <div className="wrap-type" style={{ fontSize: '2.4rem', margin: '6px 0 8px', color: '#fff' }}>Dein echter<br />Verbrauch</div>
+          <Thermal seed={42} edge="corner" palette="lime" reach={0.5} />
+          <div className="eyebrow">Wochen-Check-in</div>
+          <div className="wrap-type" style={{ fontSize: '1.6rem', margin: '4px 0 12px', color: 'var(--lime)' }}>Dein echter<br />Verbrauch</div>
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <span className="small bold" style={{ color: 'rgba(255,255,255,0.9)' }}>
+            <span className="small bold">
               {diff === 0 ? 'Dein Ziel passt genau.' : `Neues Ziel: ${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))} kcal`}
             </span>
             <span className="btn sm primary">Ansehen <ArrowRight size={15} /></span>
@@ -46,7 +45,7 @@ export function CheckInCard({ profile }: { profile: Profile }) {
     const pW = Math.min(1, r.weighIns / 5)
     return (
       <div className="card tight" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-        <div className="thumb" style={{ background: 'var(--grad-soft)', borderColor: 'rgba(201,139,255,0.25)' }}><Sparkles size={20} color="var(--lilac)" /></div>
+        <div className="thumb"><Sparkles size={20} color="var(--lilac)" /></div>
         <div className="grow">
           <div className="small bold">Die App lernt deinen echten Verbrauch</div>
           <div className="tiny muted">
@@ -54,7 +53,7 @@ export function CheckInCard({ profile }: { profile: Profile }) {
             {r.missing!.days > 0 && r.missing!.weighIns > 0 && ' · '}
             {r.missing!.weighIns > 0 && `noch ${r.missing!.weighIns}× wiegen`}
           </div>
-          <div className="bar" style={{ height: 4, marginTop: 7 }}><div style={{ width: `${((pDays + pW) / 2) * 100}%`, background: 'var(--grad)' }} /></div>
+          <div className="bar" style={{ height: 4, marginTop: 7 }}><div style={{ width: `${((pDays + pW) / 2) * 100}%`, background: 'var(--lilac)' }} /></div>
         </div>
       </div>
     )
@@ -71,13 +70,13 @@ export function TdeeCard({ profile }: { profile: Profile }) {
   return (
     <>
       <button className="card hero pressable" style={{ width: '100%', textAlign: 'left' }} onClick={() => { haptic('light'); setOpen(true) }}>
-        <Aura dim colors={['#8c7bff', '#ff7a5c', '#8fe9f0']} />
+        <Thermal seed={12} edge="corner" palette="violet" reach={0.36} />
         <div className="spread">
-          <div className="eyebrow" style={{ color: 'var(--text-2)' }}>Dein echter Verbrauch</div>
-          <Info size={16} color="var(--text-2)" />
+          <div className="eyebrow">Dein echter Verbrauch</div>
+          <Info size={16} color="var(--muted)" />
         </div>
         <div className="row" style={{ alignItems: 'flex-end', gap: 8, margin: '6px 0 4px' }}>
-          <span className="big-num" style={{ fontSize: '3rem' }}>{fmt(r.ready ? r.tdee : c.formulaTdee)}</span>
+          <span className="big-num" style={{ fontSize: '2.6rem', color: 'var(--lilac)' }}>{fmt(r.ready ? r.tdee : c.formulaTdee)}</span>
           <span className="small bold muted" style={{ marginBottom: 6 }}>kcal / Tag</span>
         </div>
         <div className="small text-2">
@@ -108,12 +107,11 @@ export function CheckInSheet({ profile, c, onClose }: { profile: Profile; c: Che
   const trend = r.trendKgWeek
   return (
     <Sheet onClose={onClose}>
-      <div className="card hero" style={{ margin: '0 0 16px', padding: 22, minHeight: 210 }}>
-        <Aura />
-        <Topo seed={7} energy={0.6} opacity={0.3} />
-        <div className="eyebrow" style={{ color: 'rgba(255,255,255,0.85)' }}>Dein echter Verbrauch</div>
-        <div className="wrap-type" style={{ fontSize: '5.2rem', color: '#fff', marginTop: 8 }}>{fmt(r.ready ? r.tdee : c.formulaTdee)}</div>
-        <div className="bold" style={{ color: 'rgba(255,255,255,0.9)', marginTop: 4 }}>kcal pro Tag</div>
+      <div className="card hero center" style={{ margin: '0 0 16px', padding: '92px 22px 24px' }}>
+        <Thermal seed={7} edge="top" palette="lime" reach={0.6} live />
+        <div className="wrap-type" style={{ fontSize: '1rem', color: 'var(--lime)' }}>Dein echter Verbrauch</div>
+        <div className="big-num" style={{ fontSize: '4.2rem', color: 'var(--lime)', marginTop: 6 }}>{fmt(r.ready ? r.tdee : c.formulaTdee)}</div>
+        <div className="small text-2" style={{ marginTop: 6 }}>kcal pro Tag</div>
       </div>
 
       {r.ready ? (

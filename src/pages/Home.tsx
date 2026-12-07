@@ -6,7 +6,7 @@ import { db, MEALS, shiftDate, todayStr, type Entry, type Meal, type Profile } f
 import { EntrySheet } from '../components/Sheets'
 import { AnimatedNumber, fmt, MacroBar, Ring, toast } from '../components/ui'
 import { UpdateBanner } from '../components/UpdateBanner'
-import { Aura, Topo } from '../components/Art'
+import { Thermal } from '../components/Art'
 import { CheckInCard } from '../components/CheckIn'
 import { WrappedTeaser } from '../components/WrappedEntry'
 import { currentStreak, greeting, sumEntries } from '../lib/stats'
@@ -69,7 +69,7 @@ export default function Home({ profile }: { profile: Profile }) {
           <div className="eyebrow">{date === today ? 'Heute' : dateLabel.split(',')[0]}</div>
           <h1>{date === today ? greeting(profile.name) : dateLabel.split(', ')[1]}</h1>
         </div>
-        <motion.div className="badge" style={{ padding: '8px 12px', fontSize: '0.85rem', background: streak > 0 ? 'rgba(255,122,92,0.14)' : undefined, color: streak > 0 ? '#ff9a80' : undefined, borderColor: streak > 0 ? 'rgba(255,122,92,0.32)' : undefined }}
+        <motion.div className="badge" style={{ padding: '7px 12px', fontSize: '0.85rem', background: streak > 0 ? 'rgba(255,132,115,0.13)' : undefined, color: streak > 0 ? 'var(--coral)' : undefined }}
           initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
           <Flame size={16} /> <span className="num">{streak}</span> {streak === 1 ? 'Tag' : 'Tage'}
         </motion.div>
@@ -105,16 +105,15 @@ export default function Home({ profile }: { profile: Profile }) {
       )}
 
       {/* Hauptkarte */}
-      <div className="card hero" style={{ marginTop: 12 }}>
-        <Aura dim colors={left < 0 ? ['#ff5d5d', '#ff7a5c', '#c98bff'] : undefined} />
-        <Topo seed={Number(date.replace(/-/g, '')) % 997} energy={Math.min(1, sum.kcal / Math.max(1, t.kcal))} opacity={0.2} />
+      <div className="card hero" style={{ marginTop: 12, paddingTop: 34 }}>
+        <Thermal seed={Number(date.replace(/-/g, '')) % 997} edge="top" reach={0.3} palette={left < 0 ? 'ember' : 'classic'} heat={0.75 + 0.35 * Math.min(1, sum.kcal / Math.max(1, t.kcal))} live speed={0.6} />
         <div className="row" style={{ justifyContent: 'space-around', alignItems: 'center' }}>
           <div className="stat center"><span className="v num"><AnimatedNumber value={sum.kcal} /></span><span className="l">gegessen</span></div>
           <Ring value={sum.kcal} max={t.kcal} size={176} stroke={14} track="rgba(255,255,255,0.1)">
-            <span className="big-num" style={{ fontSize: '3.3rem', color: left < 0 ? '#ffb4a6' : undefined }}>
+            <span className="big-num" style={{ fontSize: '2.15rem', color: left < 0 ? 'var(--coral)' : undefined }}>
               <AnimatedNumber value={Math.abs(left)} />
             </span>
-            <span className="tiny bold" style={{ marginTop: 6, letterSpacing: '0.12em', color: 'var(--text-2)' }}>{left < 0 ? 'KCAL ZU VIEL' : 'KCAL ÜBRIG'}</span>
+            <span className="small" style={{ marginTop: 6, color: 'var(--text-2)' }}>{left < 0 ? 'kcal zu viel' : 'kcal übrig'}</span>
           </Ring>
           <div className="stat center"><span className="v num">{fmt(t.kcal)}</span><span className="l">Ziel</span></div>
         </div>
@@ -136,7 +135,7 @@ export default function Home({ profile }: { profile: Profile }) {
         return (
           <motion.div layout className="card tight" key={m.id} style={{ paddingBottom: list.length ? 6 : 14 }}>
             <div className="row">
-              <div className="thumb" style={{ background: 'var(--grad-soft)', borderColor: 'rgba(200, 245, 106,0.18)' }}>{m.icon}</div>
+              <div className="thumb">{m.icon}</div>
               <div className="grow">
                 <h3>{m.label}</h3>
                 <div className="tiny muted num">{fmt(kcal)} / {fmt(goal)} kcal empfohlen</div>
@@ -144,8 +143,8 @@ export default function Home({ profile }: { profile: Profile }) {
                   <div style={{ width: `${Math.min(100, (kcal / goal) * 100)}%`, background: kcal > goal * 1.15 ? 'var(--warn)' : 'var(--grad)' }} />
                 </div>
               </div>
-              <motion.button whileTap={{ scale: 0.85 }} className="icon-btn accent round" onClick={() => { haptic('light'); setAdding(m.id) }} aria-label={`${m.label} hinzufügen`}>
-                <Plus size={22} strokeWidth={2.6} />
+              <motion.button whileTap={{ scale: 0.85 }} className="icon-btn accent round sm" onClick={() => { haptic('light'); setAdding(m.id) }} aria-label={`${m.label} hinzufügen`}>
+                <Plus size={18} strokeWidth={2.6} />
               </motion.button>
             </div>
             <AnimatePresence initial={false}>
@@ -180,11 +179,11 @@ export default function Home({ profile }: { profile: Profile }) {
           </div>
           <div className="display num" style={{ fontSize: '1.5rem', fontWeight: 800 }}>{fmt(water / 1000, 2)} <span className="small muted">/ {fmt(profile.waterGoalMl / 1000, 1)} l</span></div>
           <div className="bar" style={{ margin: '10px 0 12px' }}>
-            <div style={{ width: `${Math.min(100, (water / profile.waterGoalMl) * 100)}%`, background: 'linear-gradient(90deg, #38c6ff, #8c7bff)' }} />
+            <div style={{ width: `${Math.min(100, (water / profile.waterGoalMl) * 100)}%`, background: 'var(--water)' }} />
           </div>
           <div className="row">
             <button className="icon-btn sm" onClick={() => setWater(water - 250)} aria-label="Weniger"><Minus size={16} /></button>
-            <button className="btn sm grow" style={{ background: 'rgba(56,198,255,0.14)', borderColor: 'rgba(56,198,255,0.3)', color: '#7fd8ff' }} onClick={() => setWater(water + 250)}>+ 250 ml</button>
+            <button className="btn sm grow" style={{ background: 'rgba(124,199,255,0.14)', color: 'var(--water)' }} onClick={() => setWater(water + 250)}>+ 250 ml</button>
           </div>
         </div>
         <FastingMini onOpen={() => setFasting(true)} active={activeFast} />
@@ -192,7 +191,7 @@ export default function Home({ profile }: { profile: Profile }) {
 
       {/* Tipp des Tages */}
       <div className="card tight" style={{ marginTop: 14, display: 'flex', gap: 12 }}>
-        <div className="thumb" style={{ background: 'rgba(255,194,61,0.12)', color: 'var(--carbs)' }}><Lightbulb size={22} /></div>
+        <div className="thumb" style={{ color: 'var(--gold)' }}><Lightbulb size={20} /></div>
         <div>
           <div className="eyebrow" style={{ marginBottom: 2 }}>Tipp des Tages</div>
           <div className="bold small">{tip[0]}</div>
@@ -225,7 +224,7 @@ function FastingMini({ onOpen, active }: { onOpen: () => void; active: ReturnTyp
         <>
           <div className="display num" style={{ fontSize: '1.5rem', fontWeight: 800 }}>{Math.floor(h)}:{String(Math.floor((h % 1) * 60)).padStart(2, '0')} <span className="small muted">h</span></div>
           <div className="bar" style={{ margin: '10px 0 12px' }}>
-            <div style={{ width: `${Math.min(100, (h / active.goalH) * 100)}%`, background: 'linear-gradient(90deg, #8c7bff, #b49bff)' }} />
+            <div style={{ width: `${Math.min(100, (h / active.goalH) * 100)}%`, background: 'linear-gradient(90deg, #b39dff, #b39dff)' }} />
           </div>
           <div className="tiny muted">Ziel {active.goalH} h</div>
         </>

@@ -44,7 +44,7 @@ export function ResultCard({ v }: { v: Complete }) {
         Verbrauch ca. {fmt(r.tdee)} kcal (Grundumsatz {fmt(r.bmr)}, Fußball Ø +{fmt(r.sportPerDay)}/Tag) · Defizit {fmt(r.deficit)} kcal
       </div>
       {weeks > 0 && (
-        <div className="small" style={{ padding: '10px 12px', borderRadius: 14, background: 'rgba(200, 245, 106,0.08)', border: '1px solid rgba(200, 245, 106,0.2)' }}>
+        <div className="small" style={{ padding: '10px 12px', borderRadius: 14, background: 'rgba(205, 245, 100,0.08)', border: '1px solid rgba(205, 245, 100,0.2)' }}>
           🎯 {fmt(v.goalWeight, 1)} kg in ca. <b>{weeks} Wochen</b> – also etwa {goalDate.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}
         </div>
       )}

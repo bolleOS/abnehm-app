@@ -59,7 +59,7 @@ export default function Fasting({ onClose, profile }: { onClose: () => void; pro
     <Screen title="Intervallfasten" onClose={onClose}>
       <div className="card hero center" style={{ paddingTop: 26, paddingBottom: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <Ring value={elapsed} max={goalS} size={240} stroke={18} colors={done ? ['#ff7a5c', '#c8f56a', '#8fe9f0'] : ['#8c7bff', '#b49bff', '#ffb08a']}>
+          <Ring value={elapsed} max={goalS} size={240} stroke={18} colors={done ? ['#ff8473', '#cdf564', '#8de8e6'] : ['#b39dff', '#b39dff', '#ffb08a']}>
             <div className="fast-ring-label">
               <div className="eyebrow">{active ? (done ? 'Ziel erreicht' : 'Noch') : 'Bereit'}</div>
               <div className="t num">{active ? (done ? hms(elapsed) : hms(remaining)) : `${goal}:00`}</div>

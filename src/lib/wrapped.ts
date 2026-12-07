@@ -6,16 +6,18 @@ export interface EaterType {
   emoji: string
   name: string
   text: string
-  colors: [string, string, string]
+  /** Akzentfarbe & Thermal-Palette im Wrapped-Stil */
+  accent: string
+  palette: 'classic' | 'violet' | 'lime' | 'ember'
 }
 
 export const EATER_TYPES: Record<string, EaterType> = {
-  praezise: { id: 'praezise', emoji: '🎯', name: 'Der Präzisions-Profi', text: 'Du triffst dein Ziel wie ein Elfmeterschütze. Fast jeden Tag im grünen Bereich.', colors: ['#c8f56a', '#8fe9f0', '#4e6b1e'] },
-  protein: { id: 'protein', emoji: '💪', name: 'Das Protein-Monster', text: 'Deine Muskeln danken dir. Du hast dein Protein-Ziel richtig ernst genommen.', colors: ['#8c7bff', '#ff7a5c', '#c98bff'] },
-  konstant: { id: 'konstant', emoji: '🧱', name: 'Der Fels', text: 'Kaum Ausreißer – jeder Tag sieht ähnlich aus. Genau so funktioniert Abnehmen.', colors: ['#8fe9f0', '#8c7bff', '#4e6b1e'] },
-  entdecker: { id: 'entdecker', emoji: '🧭', name: 'Der Entdecker', text: 'So viele verschiedene Lebensmittel! Abwechslung hält dich dran.', colors: ['#ff7a5c', '#c8f56a', '#8fe9f0'] },
-  wochenende: { id: 'wochenende', emoji: '🎉', name: 'Der Wochenend-Rebell', text: 'Unter der Woche top, am Wochenende wird’s lockerer. Kleiner Plan fürs Wochenende = großer Unterschied.', colors: ['#ff7a5c', '#c98bff', '#ff5d5d'] },
-  starter: { id: 'starter', emoji: '🚀', name: 'Der Neustarter', text: 'Jeder Profi hat mal angefangen. Diese Woche war dein Fundament.', colors: ['#c98bff', '#8fe9f0', '#ff7a5c'] },
+  praezise: { id: 'praezise', emoji: '🎯', name: 'Der Präzisions-Profi', text: 'Du triffst dein Ziel wie ein Elfmeterschütze. Fast jeden Tag im grünen Bereich.', accent: '#cdf564', palette: 'lime' },
+  protein: { id: 'protein', emoji: '💪', name: 'Das Protein-Monster', text: 'Deine Muskeln danken dir. Du hast dein Protein-Ziel richtig ernst genommen.', accent: '#b39dff', palette: 'violet' },
+  konstant: { id: 'konstant', emoji: '🧱', name: 'Der Fels', text: 'Kaum Ausreißer – jeder Tag sieht ähnlich aus. Genau so funktioniert Abnehmen.', accent: '#8de8e6', palette: 'classic' },
+  entdecker: { id: 'entdecker', emoji: '🧭', name: 'Der Entdecker', text: 'So viele verschiedene Lebensmittel! Abwechslung hält dich dran.', accent: '#f5d56b', palette: 'lime' },
+  wochenende: { id: 'wochenende', emoji: '🎉', name: 'Der Wochenend-Rebell', text: 'Unter der Woche top, am Wochenende wird’s lockerer. Kleiner Plan fürs Wochenende = großer Unterschied.', accent: '#ff8473', palette: 'ember' },
+  starter: { id: 'starter', emoji: '🚀', name: 'Der Neustarter', text: 'Jeder Profi hat mal angefangen. Diese Woche war dein Fundament.', accent: '#b39dff', palette: 'classic' },
 }
 
 export interface WeekWrap {
@@ -31,6 +33,7 @@ export interface WeekWrap {
   entries: number
   distinctFoods: number
   topFood?: { name: string; count: number }
+  topFoods: { name: string; count: number }[]
   topMeal?: { label: string; kcal: number }
   /** Defizit der Woche in kcal (positiv = weniger gegessen als verbraucht) */
   deficit: number
@@ -65,7 +68,8 @@ export async function computeWeekWrap(profile: Profile, tdee: number, to = shift
   // Hits
   const counts = new Map<string, number>()
   for (const e of entries) if (e.name !== 'Schnelleintrag') counts.set(e.name, (counts.get(e.name) ?? 0) + 1)
-  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1])
+  const top = ranked[0]
   const mealKcal = new Map<string, number>()
   for (const e of entries) mealKcal.set(e.meal, (mealKcal.get(e.meal) ?? 0) + e.kcal)
   const topMeal = [...mealKcal.entries()].sort((a, b) => b[1] - a[1])[0]
@@ -108,6 +112,7 @@ export async function computeWeekWrap(profile: Profile, tdee: number, to = shift
     entries: entries.length,
     distinctFoods: counts.size,
     topFood: top ? { name: top[0], count: top[1] } : undefined,
+    topFoods: ranked.slice(0, 5).map(([name, count]) => ({ name, count })),
     topMeal: topMeal ? { label: MEAL_LABEL[topMeal[0]] ?? topMeal[0], kcal: Math.round(topMeal[1]) } : undefined,
     deficit: Math.round(deficit),
     fatGrams: Math.max(0, Math.round((deficit / 7700) * 1000)),

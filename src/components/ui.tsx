@@ -57,7 +57,7 @@ export function Sheet({ onClose, children }: { onClose: () => void; children: Re
 }
 
 /** Ring mit Farbverlauf */
-export function Ring({ value, max, size = 180, stroke = 16, colors = ['#ff7a5c', '#c98bff', '#8fe9f0'], children, track = 'rgba(255,255,255,0.07)' }: {
+export function Ring({ value, max, size = 180, stroke = 16, colors = ['#ff8473', '#b39dff', '#8de8e6'], children, track = 'rgba(255,255,255,0.07)' }: {
   value: number
   max: number
   size?: number
@@ -71,7 +71,7 @@ export function Ring({ value, max, size = 180, stroke = 16, colors = ['#ff7a5c',
   const c = 2 * Math.PI * r
   const pct = max > 0 ? Math.min(value / max, 1) : 0
   const over = value > max * 1.02
-  const stops = over ? ['#ff5d5d', '#ff2e63'] : colors
+  const stops = over ? ['#ff6b5e', '#ff8473'] : colors
   return (
     <div className="ring-wrap" style={{ width: size, height: size }}>
       <svg width={size} height={size}>
