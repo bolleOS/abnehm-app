@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
-import { Play } from 'lucide-react'
+import { ChevronRight, Play } from 'lucide-react'
 import type { Profile } from '../db'
 import { computeWeekWrap, weekKey } from '../lib/wrapped'
 import { haptic } from '../lib/native'
@@ -57,8 +57,15 @@ export function WrappedButton({ profile }: { profile: Profile }) {
   if (!wrap) return null
   return (
     <>
-      <button className="btn lime block" style={{ marginBottom: 12 }} onClick={() => { haptic('medium'); setOpen(true) }}>
-        <Play size={17} fill="currentColor" /> Wochen-Rückblick ansehen
+      <button className="card tight pressable row" style={{ width: '100%', textAlign: 'left', gap: 14 }} onClick={() => { haptic('medium'); setOpen(true) }}>
+        <span style={{ position: 'relative', width: 44, height: 44, borderRadius: 12, overflow: 'hidden', background: '#111', flexShrink: 0 }}>
+          <Thermal seed={5} edge="full" reach={0.35} />
+        </span>
+        <span className="grow">
+          <span className="bold" style={{ display: 'block' }}>Wochen-Rückblick</span>
+          <span className="tiny muted">Deine letzten 7 Tage als Story</span>
+        </span>
+        <ChevronRight size={18} color="var(--muted)" />
       </button>
       <AnimatePresence>
         {open && (

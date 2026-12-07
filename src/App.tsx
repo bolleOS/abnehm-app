@@ -8,7 +8,6 @@ import { markAppReady } from './lib/updater'
 import { Sheet } from './components/ui'
 import { UpdateProvider } from './components/UpdateBanner'
 import { useLiquidGlass } from './components/Glass'
-import { Thermal } from './components/Art'
 import Onboarding from './pages/Onboarding'
 import Home from './pages/Home'
 import Stats from './pages/Stats'
@@ -66,7 +65,6 @@ export default function App() {
 
   return (
     <UpdateProvider>
-      <div className="ambient" aria-hidden><Thermal seed={tabSeed(tab)} edge="frame" reach={0.62} heat={0.9} palette={tab === 'koerper' ? 'violet' : tab === 'statistik' ? 'lime' : 'classic'} /></div>
       <div className="scroll-edge" aria-hidden />
       <div className="app">
         <AnimatePresence mode="wait">
@@ -109,8 +107,6 @@ export default function App() {
     </UpdateProvider>
   )
 }
-
-const tabSeed = (t: Tab) => ({ heute: 11, statistik: 23, koerper: 37, profil: 51 })[t]
 
 /** Tab-Leiste im Stil von iOS 26: Glas-Kapsel mit Lichtbrechung + separater runder Plus-Knopf */
 function TabBar({ tab, go, onAdd }: { tab: Tab; go: (t: Tab) => void; onAdd: () => void }) {

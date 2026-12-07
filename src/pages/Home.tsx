@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronLeft, ChevronRight, Copy, Flame, Plus, Timer, Droplets, Minus, Lightbulb } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Copy, Flame, Plus, Timer, Droplets, Minus, Lightbulb, Coffee, Soup, Moon, Apple } from 'lucide-react'
 import { db, MEALS, shiftDate, todayStr, type Entry, type Meal, type Profile } from '../db'
 import { EntrySheet } from '../components/Sheets'
 import { AnimatedNumber, fmt, MacroBar, Ring, toast } from '../components/ui'
@@ -64,15 +64,15 @@ export default function Home({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">{date === today ? 'Heute' : dateLabel.split(',')[0]}</div>
-          <h1>{date === today ? greeting(profile.name) : dateLabel.split(', ')[1]}</h1>
-        </div>
-        <motion.div className="badge" style={{ padding: '7px 12px', fontSize: '0.85rem', background: streak > 0 ? 'rgba(255,132,115,0.13)' : undefined, color: streak > 0 ? 'var(--coral)' : undefined }}
+      <div style={{ margin: '8px 2px 18px' }}>
+        <div className="spread" style={{ minHeight: 30 }}>
+          <div className="eyebrow">{date === today ? new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) : dateLabel.split(',')[0]}</div>
+          <motion.div className="badge" style={{ padding: '5px 10px', fontSize: '0.8rem', background: streak > 0 ? 'rgba(255,132,115,0.13)' : undefined, color: streak > 0 ? 'var(--coral)' : undefined }}
           initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
           <Flame size={16} /> <span className="num">{streak}</span> {streak === 1 ? 'Tag' : 'Tage'}
-        </motion.div>
+          </motion.div>
+        </div>
+        <h1>{date === today ? greeting(profile.name) : dateLabel.split(', ')[1]}</h1>
       </div>
 
       <UpdateBanner />
@@ -135,7 +135,7 @@ export default function Home({ profile }: { profile: Profile }) {
         return (
           <motion.div layout className="card tight" key={m.id} style={{ paddingBottom: list.length ? 6 : 14 }}>
             <div className="row">
-              <div className="thumb">{m.icon}</div>
+              <MealIcon id={m.id} />
               <div className="grow">
                 <h3>{m.label}</h3>
                 <div className="tiny muted num">{fmt(kcal)} / {fmt(goal)} kcal empfohlen</div>
@@ -235,5 +235,16 @@ function FastingMini({ onOpen, active }: { onOpen: () => void; active: ReturnTyp
         </>
       )}
     </button>
+  )
+}
+
+const MEAL_ICON = { fruehstueck: [Coffee, '#f5d56b'], mittag: [Soup, '#ff8473'], abend: [Moon, '#b39dff'], snack: [Apple, '#cdf564'] } as const
+
+function MealIcon({ id }: { id: keyof typeof MEAL_ICON }) {
+  const [Icon, color] = MEAL_ICON[id]
+  return (
+    <div className="thumb" style={{ width: 40, height: 40, borderRadius: 11, background: color, color: '#000' }}>
+      <Icon size={20} strokeWidth={2.2} />
+    </div>
   )
 }
