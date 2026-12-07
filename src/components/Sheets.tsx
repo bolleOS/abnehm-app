@@ -10,7 +10,7 @@ export function MealChips({ meal, onChange }: { meal: Meal; onChange: (m: Meal) 
     <div className="chips scroll">
       {MEALS.map((m) => (
         <button key={m.id} className={`chip ${meal === m.id ? 'active' : ''}`} onClick={() => { haptic('light'); onChange(m.id) }}>
-          {m.icon} {m.label}
+          {m.label}
         </button>
       ))}
     </div>

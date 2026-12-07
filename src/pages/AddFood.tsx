@@ -75,7 +75,7 @@ export default function AddFood({ date, meal, onClose, startScan }: { date: stri
   return (
     <>
       <Screen
-        title={<span>{mealInfo?.icon} {mealInfo?.label}</span>}
+        title={mealInfo?.label}
         onClose={onClose}
         right={added.n > 0 ? <span className="badge accent num">+{added.kcal} kcal</span> : undefined}
       >
