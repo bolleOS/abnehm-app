@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Search, X, Globe, Plus } from 'lucide-react'
 import { db, type Food } from '../db'
@@ -36,7 +36,7 @@ export function FoodRow({ food, onClick, onQuickAdd }: { food: Food; onClick: ()
   )
 }
 
-export default function FoodSearch({ onPick, onQuickAdd }: { onPick: (f: Food) => void; onQuickAdd?: (f: Food) => void }) {
+export default function FoodSearch({ onPick, onQuickAdd, browse }: { onPick: (f: Food) => void; onQuickAdd?: (f: Food) => void; browse?: ReactNode }) {
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<ListTab>('zuletzt')
   const [online, setOnline] = useState<Food[] | null>(null)
@@ -93,10 +93,12 @@ export default function FoodSearch({ onPick, onQuickAdd }: { onPick: (f: Food) =
   return (
     <div>
       <div className="search" style={{ marginBottom: 14 }}>
-        <Search size={19} color="var(--muted)" />
-        <input type="search" placeholder="Lebensmittel, Marke, Gericht …" value={query} onChange={(e) => setQuery(e.target.value)} enterKeyHint="search" />
-        {query && <button className="icon-btn sm round" style={{ border: 'none' }} onClick={() => setQuery('')} aria-label="Leeren"><X size={16} /></button>}
+        <Search size={20} strokeWidth={2.4} />
+        <input type="search" placeholder="Was hast du gegessen?" value={query} onChange={(e) => setQuery(e.target.value)} enterKeyHint="search" />
+        {query && <button className="icon-btn sm round" style={{ border: 'none' }} onClick={() => setQuery('')} aria-label="Leeren"><X size={18} /></button>}
       </div>
+
+      {!q && browse}
 
       {!q && (
         <div className="chips scroll" style={{ marginBottom: 14 }}>
@@ -106,7 +108,7 @@ export default function FoodSearch({ onPick, onQuickAdd }: { onPick: (f: Food) =
         </div>
       )}
 
-      {q && local && local.length > 0 && <div className="eyebrow" style={{ margin: '4px 4px 8px' }}>Gespeichert</div>}
+      {q && local && local.length > 0 && <h2 style={{ margin: '4px 0 6px' }}>Gespeichert</h2>}
       {local?.map((f) => <FoodRow key={f.id} food={f} onClick={() => onPick(f)} onQuickAdd={onQuickAdd && f.servingG ? () => onQuickAdd(f) : undefined} />)}
       {!q && local && local.length === 0 && (
         <div className="empty">
@@ -117,12 +119,12 @@ export default function FoodSearch({ onPick, onQuickAdd }: { onPick: (f: Food) =
 
       {q && (
         <>
-          <div className="row eyebrow" style={{ margin: '16px 4px 8px', gap: 6 }}>
-            <Globe size={13} /> Online · Open Food Facts {loading && <span className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />}
+          <div className="row" style={{ margin: '18px 0 6px', gap: 8 }}>
+            <h2>Online</h2><span className="tiny muted row" style={{ gap: 4 }}><Globe size={12} /> Open Food Facts</span> {loading && <span className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />}
           </div>
           {q.length < 3 && <div className="empty small">Mindestens 3 Buchstaben für die Online-Suche.</div>}
           {error && <div className="empty small">{error}</div>}
-          {loading && !onlineFiltered && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 72, marginBottom: 8 }} />)}
+          {loading && !onlineFiltered && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 56, marginBottom: 8 }} />)}
           {onlineFiltered?.map((f, i) => <FoodRow key={`${f.barcode}-${i}`} food={f} onClick={() => onPick(f)} />)}
           {onlineFiltered && onlineFiltered.length === 0 && !loading && <div className="empty small">Keine Online-Treffer. Leg es unter „Eigenes“ selbst an.</div>}
         </>

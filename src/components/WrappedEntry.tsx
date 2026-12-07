@@ -1,12 +1,13 @@
 import { lazy, Suspense, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import type { Profile } from '../db'
 import { computeWeekWrap, weekKey } from '../lib/wrapped'
 import { haptic } from '../lib/native'
 import { useCheckIn } from './CheckIn'
 import { Thermal } from './Art'
+import { ArtTile } from './Spotify'
 
 const WeekWrapped = lazy(() => import('./WeekWrapped'))
 const SEEN = 'wrapped.seen'
@@ -31,12 +32,14 @@ export function WrappedTeaser({ profile }: { profile: Profile }) {
   return (
     <>
       {!seen && (
-        <motion.button className="card hero pressable" style={{ width: '100%', padding: '96px 22px 22px', textAlign: 'center' }} onClick={start}
+        <motion.button className="wt-banner" onClick={start}
           initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}>
-          <Thermal seed={3} edge="top" reach={0.62} live speed={0.8} />
-          <div className="wrap-type" style={{ fontSize: '1.55rem', color: 'var(--lilac)' }}>Deine Woche<br />ist da</div>
-          <div className="small text-2" style={{ margin: '6px 0 16px' }}>Dein Rückblick wartet auf dich.</div>
-          <span className="btn primary sm" style={{ padding: '8px 20px' }}><Play size={14} fill="currentColor" /> Los geht’s</span>
+          <Thermal seed={3} edge="corner" palette="violet" reach={0.62} live speed={0.8} />
+          <span className="grow">
+            <span className="wrap-type" style={{ display: 'block', fontSize: '1.3rem', color: 'var(--lilac)' }}>Deine Woche<br />ist da</span>
+            <span className="tiny text-2" style={{ display: 'block', marginTop: 6, fontWeight: 600 }}>Dein Rückblick als Story</span>
+          </span>
+          <span className="play-btn"><Play size={20} fill="currentColor" /></span>
         </motion.button>
       )}
       <AnimatePresence>
@@ -57,15 +60,13 @@ export function WrappedButton({ profile }: { profile: Profile }) {
   if (!wrap) return null
   return (
     <>
-      <button className="card tight pressable row" style={{ width: '100%', textAlign: 'left', gap: 14 }} onClick={() => { haptic('medium'); setOpen(true) }}>
-        <span style={{ position: 'relative', width: 44, height: 44, borderRadius: 12, overflow: 'hidden', background: '#111', flexShrink: 0 }}>
-          <Thermal seed={5} edge="full" reach={0.35} />
-        </span>
+      <button className="card tight pressable sp-card-row" onClick={() => { haptic('medium'); setOpen(true) }}>
+        <ArtTile seed={5} palette="violet" />
         <span className="grow">
           <span className="bold" style={{ display: 'block' }}>Wochen-Rückblick</span>
           <span className="tiny muted">Deine letzten 7 Tage als Story</span>
         </span>
-        <ChevronRight size={18} color="var(--muted)" />
+        <span className="play-btn" style={{ width: 40, height: 40 }}><Play size={16} fill="currentColor" /></span>
       </button>
       <AnimatePresence>
         {open && (

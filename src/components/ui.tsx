@@ -22,9 +22,9 @@ export function Screen({ title, onClose, children, right }: { title: ReactNode; 
     >
       <div className="screen-inner">
         <div className="screen-head">
-          <button className="icon-btn" onClick={onClose} aria-label="Zurück"><ChevronLeft size={22} /></button>
+          <button className="icon-btn" onClick={onClose} aria-label="Zurück"><ChevronLeft size={24} /></button>
           <h1>{title}</h1>
-          {right}
+          <div className="screen-right">{right}</div>
         </div>
         {children}
       </div>
@@ -188,7 +188,7 @@ export function toast(msg: string, ok = true) {
   document.querySelector('.toast')?.remove()
   const el = document.createElement('div')
   el.className = 'toast'
-  el.innerHTML = ok ? '<span style="color:#3d7a14;font-weight:900">✓</span>' : '<span style="color:#d23b3b;font-weight:900">!</span>'
+  el.innerHTML = ok ? '<span style="color:#1a9e48;font-weight:900">✓</span>' : '<span style="color:#d23b3b;font-weight:900">!</span>'
   el.append(document.createTextNode(msg))
   document.body.appendChild(el)
   window.clearTimeout(toastTimer)
@@ -216,7 +216,7 @@ function ConfirmView({ title, text, ok = 'OK', danger, onDone }: { title: string
     <AnimatePresence>
       <motion.div className="backdrop" style={{ alignItems: 'center', padding: 24, zIndex: 80 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => onDone(false)}>
         <motion.div
-          className="card" style={{ maxWidth: 380, width: '100%', margin: 0, background: '#151a18' }}
+          className="card" style={{ maxWidth: 380, width: '100%', margin: 0, background: '#242424' }}
           initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 32 }}
           onClick={(e) => e.stopPropagation()}
         >

@@ -1,4 +1,3 @@
-import { Balance, HeroGlow, TopBar } from '../components/Revolut'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
@@ -8,7 +7,8 @@ import { db, shiftDate, todayStr, type DayValue, type Photo, type Profile } from
 import { bmi, movingAverage, waistToHeight, whtrLabel } from '../lib/calc'
 import { forecastGoal } from '../lib/stats'
 import { haptic, resizeImage } from '../lib/native'
-import { confirmDialog, fmt, NumInput, Segmented, Sheet, toast, useBack } from '../components/ui'
+import { confirmDialog, fmt, NumInput, Sheet, toast, useBack } from '../components/ui'
+import { Chips, PageHeader, SectionTitle, WrappedHero } from '../components/Spotify'
 
 type Kind = 'weight' | 'waist'
 type Range = 30 | 90 | 0
@@ -17,7 +17,7 @@ const shortDate = (d: string) => {
   const [, m, day] = d.split('-')
   return `${day}.${m}.`
 }
-const tooltipStyle = { background: '#161c19', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 13 }
+const tooltipStyle = { background: '#282828', border: 'none', borderRadius: 8, fontSize: 13, boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }
 
 export default function Body({ profile }: { profile: Profile }) {
   const weights = useLiveQuery(() => db.weights.orderBy('date').toArray(), []) ?? []
@@ -57,39 +57,45 @@ export default function Body({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <HeroGlow tone="violet" />
-      <TopBar profile={profile} />
-      <Balance label="Aktuelles Gewicht" value={fmt(current, 1)} unit="kg"
-        sub={Math.abs(lost) < 0.05 ? 'Noch keine Veränderung seit Start' : lost > 0 ? `−${fmt(lost, 1)} kg seit Start` : `+${fmt(-lost, 1)} kg seit Start`} />
+      <PageHeader name={profile.name} title="Körper" tint="#f5d56b" />
+
+      <WrappedHero
+        accent="#f5d56b"
+        palette="ember"
+        seed={31}
+        kicker="Aktuelles Gewicht"
+        value={fmt(current, 1)}
+        unit="kg"
+        sub={Math.abs(lost) < 0.05 ? 'Noch keine Veränderung seit Start' : lost > 0 ? `−${fmt(lost, 1)} kg seit Start` : `+${fmt(-lost, 1)} kg seit Start`}
+        stats={[
+          { label: 'BMI', value: fmt(b, 1) },
+          { label: 'Bauch', value: waistNow ? <>{fmt(waistNow, 1)}<small> cm</small></> : '–' },
+          { label: 'Bis zum Ziel', value: <>{fmt(Math.max(current - profile.goalWeight, 0), 1)}<small> kg</small></> },
+        ]}
+      >
+        <div className="sp-hero-progress"><div style={{ width: `${Math.max(progress * 100, 2)}%` }} /></div>
+        <div className="spread tiny num" style={{ marginTop: 7, color: 'var(--text-2)', fontWeight: 600 }}>
+          <span>{fmt(start, 1)} kg</span>
+          <span style={{ color: '#fff', fontWeight: 750 }}>{Math.round(progress * 100)} % geschafft</span>
+          <span>Ziel {fmt(profile.goalWeight, 1)} kg</span>
+        </div>
+      </WrappedHero>
+      {forecast && (
+        <div className="row tiny text-2" style={{ margin: '10px 4px 0', gap: 8, fontWeight: 550 }}>
+          <CalendarCheck size={15} color="var(--gold)" style={{ flexShrink: 0 }} />
+          <span>Bei deinem Tempo erreichst du dein Ziel ca. am <b style={{ color: '#fff' }}>{forecast.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</b>.</span>
+        </div>
+      )}
+
+      <div className="row" style={{ gap: 10, margin: '18px 0 0' }}>
+        <button className="btn primary" style={{ flex: 1 }} onClick={() => setSheet({ kind: 'weight' })}><Scale size={18} /> Wiegen</button>
+        <button className="btn outline" style={{ flex: 1 }} onClick={() => setSheet({ kind: 'waist' })}><Ruler size={18} /> Bauch messen</button>
+      </div>
+
+      <SectionTitle>Verlauf</SectionTitle>
+      <Chips items={[{ id: 30, label: '1 Monat' }, { id: 90, label: '3 Monate' }, { id: 0, label: 'Alles' }]} value={range} onChange={(v) => setRange(v as Range)} style={{ marginBottom: 12 }} />
 
       <div className="card">
-        <div>
-          <div className="progress-goal"><div style={{ width: `${Math.max(progress * 100, 2)}%` }} /></div>
-          <div className="spread tiny muted num" style={{ marginTop: 6 }}>
-            <span>{fmt(start, 1)} kg</span><span className="bold" style={{ color: 'var(--text)' }}>{Math.round(progress * 100)} % geschafft</span><span>Ziel {fmt(profile.goalWeight, 1)} kg</span>
-          </div>
-        </div>
-        <div className="grid3" style={{ marginTop: 16 }}>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.15rem' }}>{fmt(b, 1)}</span><span className="l">BMI</span></div>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.15rem' }}>{waistNow ? `${fmt(waistNow, 1)}` : '–'}</span><span className="l">Bauch cm</span></div>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.15rem' }}>{fmt(Math.max(current - profile.goalWeight, 0), 1)}</span><span className="l">kg bis Ziel</span></div>
-        </div>
-        {forecast && (
-          <div className="row small" style={{ marginTop: 14, padding: '10px 12px', borderRadius: 14, background: 'rgba(205, 245, 100,0.08)', border: '1px solid rgba(205, 245, 100,0.2)' }}>
-            <CalendarCheck size={18} color="var(--accent)" />
-            <span>Bei deinem aktuellen Tempo erreichst du dein Ziel ca. <b>{forecast.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}</b>.</span>
-          </div>
-        )}
-      </div>
-
-      <div className="grid2" style={{ marginBottom: 14 }}>
-        <button className="btn primary" onClick={() => setSheet({ kind: 'weight' })}><Scale size={18} /> Wiegen</button>
-        <button className="btn" onClick={() => setSheet({ kind: 'waist' })}><Ruler size={18} /> Bauch</button>
-      </div>
-
-      <Segmented value={range} onChange={setRange} options={[[30, '1 Monat'], [90, '3 Monate'], [0, 'Alles']]} />
-
-      <div className="card" style={{ marginTop: 14 }}>
         <div className="card-head"><h2>Gewicht</h2><span className="tiny muted">— Ø 7 Tage</span></div>
         {wData.length < 2 ? (
           <div className="empty"><div className="big-emoji">⚖️</div>Ab zwei Einträgen siehst du hier deinen Verlauf. Am besten morgens nach dem Aufstehen wiegen.</div>
@@ -97,16 +103,16 @@ export default function Body({ profile }: { profile: Profile }) {
           <ResponsiveContainer width="100%" height={210}>
             <AreaChart data={wData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
               <defs>
-                <linearGradient id="wfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#b39dff" stopOpacity={0.35} /><stop offset="100%" stopColor="#b39dff" stopOpacity={0} /></linearGradient>
-                <linearGradient id="wline" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#ff8473" /><stop offset="100%" stopColor="#8de8e6" /></linearGradient>
+                <linearGradient id="wfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f5d56b" stopOpacity={0.3} /><stop offset="100%" stopColor="#f5d56b" stopOpacity={0} /></linearGradient>
+                <linearGradient id="wline" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#ffb36b" /><stop offset="100%" stopColor="#f5d56b" /></linearGradient>
               </defs>
               <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={shortDate} stroke="#7d8983" fontSize={11} minTickGap={24} tickLine={false} axisLine={false} />
-              <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m - 1), (m: number) => Math.ceil(m + 1)]} stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} />
+              <XAxis dataKey="date" tickFormatter={shortDate} stroke="#8f8f8f" fontSize={11} minTickGap={24} tickLine={false} axisLine={false} />
+              <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m - 1), (m: number) => Math.ceil(m + 1)]} stroke="#8f8f8f" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} formatter={(v, n) => [`${fmt(Number(v), 1)} kg`, n === 'avg' ? 'Ø 7 Tage' : 'Gewogen']} />
-              <ReferenceLine y={profile.goalWeight} stroke="#cdf564" strokeDasharray="4 4" />
+              <ReferenceLine y={profile.goalWeight} stroke="#1ed760" strokeDasharray="4 4" />
               <Area type="monotone" dataKey="avg" stroke="url(#wline)" strokeWidth={3} fill="url(#wfill)" />
-              <Line type="monotone" dataKey="value" stroke="rgba(255,255,255,0.4)" strokeWidth={0} dot={{ r: 2.5, fill: '#c3cbc6' }} />
+              <Line type="monotone" dataKey="value" stroke="rgba(255,255,255,0.4)" strokeWidth={0} dot={{ r: 2.5, fill: '#b3b3b3' }} />
             </AreaChart>
           </ResponsiveContainer>
         )}
@@ -134,8 +140,8 @@ export default function Body({ profile }: { profile: Profile }) {
             <AreaChart data={waistData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
               <defs><linearGradient id="bfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff8473" stopOpacity={0.3} /><stop offset="100%" stopColor="#ff8473" stopOpacity={0} /></linearGradient></defs>
               <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={shortDate} stroke="#7d8983" fontSize={11} minTickGap={24} tickLine={false} axisLine={false} />
-              <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m - 2), (m: number) => Math.ceil(m + 2)]} stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} />
+              <XAxis dataKey="date" tickFormatter={shortDate} stroke="#8f8f8f" fontSize={11} minTickGap={24} tickLine={false} axisLine={false} />
+              <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m - 2), (m: number) => Math.ceil(m + 2)]} stroke="#8f8f8f" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} formatter={(v) => [`${fmt(Number(v), 1)} cm`, 'Bauch']} />
               <Area type="monotone" dataKey="value" stroke="#ff8473" strokeWidth={3} fill="url(#bfill)" dot={{ r: 3, fill: '#ff8473' }} />
             </AreaChart>
@@ -188,7 +194,7 @@ function History({ weights, waists, onEdit }: { weights: DayValue[]; waists: Day
       <h2 style={{ marginBottom: 4 }}>Verlauf</h2>
       {history.slice(0, all ? 200 : 8).map((h) => (
         <div key={`${h.kind}-${h.date}`} className="entry" onClick={() => onEdit(h.kind, h)}>
-          <span className="thumb" style={{ width: 36, height: 36, borderRadius: 11, color: h.kind === 'weight' ? '#b39dff' : '#ff8473' }}>{h.kind === 'weight' ? <Scale size={17} /> : <Ruler size={17} />}</span>
+          <span className="thumb" style={{ width: 36, height: 36, color: h.kind === 'weight' ? '#f5d56b' : '#ff8473' }}>{h.kind === 'weight' ? <Scale size={17} /> : <Ruler size={17} />}</span>
           <span className="grow small">{new Date(h.date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
           <strong className="num">{fmt(h.value, 1)} {h.kind === 'weight' ? 'kg' : 'cm'}</strong>
         </div>
@@ -225,7 +231,7 @@ export function MeasureSheet({ kind, entry, profile, onClose }: { kind: Kind; en
   return (
     <Sheet onClose={onClose}>
       <div className="stack" style={{ gap: 16 }}>
-        <h2 className="center">{kind === 'weight' ? '⚖️ Gewicht' : '📏 Bauchumfang'}</h2>
+        <h2 className="center">{kind === 'weight' ? 'Gewicht' : 'Bauchumfang'}</h2>
         <div className="stepper">
           <button className="icon-btn round" style={{ width: 52, height: 52, fontSize: '1.4rem' }} onClick={() => bump(-step)}>−</button>
           <div style={{ width: 170 }}><NumInput value={v} onChange={setValue} big suffix={unit} /></div>

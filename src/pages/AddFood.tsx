@@ -66,9 +66,9 @@ export default function AddFood({ date, meal, onClose, startScan }: { date: stri
   }
 
   const actions = [
-    { Icon: ScanLine, label: scanning ? 'Suche …' : 'Scannen', color: '#8de8e6', onClick: scan },
-    { Icon: Zap, label: 'Schnell', color: '#8de8e6', onClick: () => setQuick(true) },
-    { Icon: PenLine, label: 'Eigenes', color: '#b39dff', onClick: () => setEditor({}) },
+    { Icon: ScanLine, label: scanning ? 'Suche …' : 'Barcode scannen', color: '#8de8e6', onClick: scan },
+    { Icon: Zap, label: 'Nur Kalorien', color: '#f5d56b', onClick: () => setQuick(true) },
+    { Icon: PenLine, label: 'Eigenes anlegen', color: '#b39dff', onClick: () => setEditor({}) },
     { Icon: ChefHat, label: 'Rezept', color: '#ff8473', onClick: () => setRecipe({}) },
   ]
 
@@ -79,15 +79,20 @@ export default function AddFood({ date, meal, onClose, startScan }: { date: stri
         onClose={onClose}
         right={added.n > 0 ? <span className="badge accent num">+{added.kcal} kcal</span> : undefined}
       >
-        <div className="grid4" style={{ marginBottom: 16 }}>
-          {actions.map(({ Icon, label, color, onClick }) => (
-            <button key={label} className="choice pressable" style={{ flexDirection: 'column', gap: 6, padding: '12px 4px', alignItems: 'center' }} onClick={() => { haptic('light'); onClick() }}>
-              <span style={{ width: 40, height: 40, borderRadius: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${color}20`, color }}><Icon size={21} /></span>
-              <span className="tiny bold">{label}</span>
-            </button>
-          ))}
-        </div>
-        <FoodSearch onPick={setPicked} onQuickAdd={(f) => save(f, f.servingG!, meal)} />
+        <FoodSearch
+          onPick={setPicked}
+          onQuickAdd={(f) => save(f, f.servingG!, meal)}
+          browse={
+            <div className="browse">
+              {actions.map(({ Icon, label, color, onClick }) => (
+                <button key={label} style={{ background: color }} onClick={() => { haptic('light'); onClick() }}>
+                  <span className="label">{label}</span>
+                  <span className="art" style={{ color }}><Icon size={24} strokeWidth={2.2} /></span>
+                </button>
+              ))}
+            </div>
+          }
+        />
       </Screen>
 
       <AnimatePresence>

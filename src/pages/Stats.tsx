@@ -2,16 +2,15 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion } from 'motion/react'
 import { Bar, BarChart, Cell, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Flame, Trophy, TrendingDown, Target } from 'lucide-react'
 import { db, todayStr, type Profile } from '../db'
 import { achievements, currentStreak, dailyTotals, longestStreak, type Achievement } from '../lib/stats'
 import { calculate } from '../lib/calc'
-import { fmt, Segmented, Sheet } from '../components/ui'
+import { fmt, Sheet } from '../components/ui'
 import { TdeeCard, useCheckIn } from '../components/CheckIn'
 import { WrappedButton } from '../components/WrappedEntry'
-import { Balance, HeroGlow, TopBar } from '../components/Revolut'
+import { Chips, PageHeader, SectionTitle, WrappedHero } from '../components/Spotify'
 
-const tooltipStyle = { background: '#161c19', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 13 }
+const tooltipStyle = { background: '#282828', border: 'none', borderRadius: 8, fontSize: 13, boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }
 
 export default function Stats({ profile }: { profile: Profile }) {
   const [range, setRange] = useState<7 | 30>(7)
@@ -57,22 +56,28 @@ export default function Stats({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <HeroGlow tone="green" />
-      <TopBar profile={profile} />
-      <Balance label={`Ø pro Tag · letzte ${range} Tage`} value={fmt(avg.kcal)} unit="kcal" sub={`Ziel ${fmt(t.kcal)} kcal`} />
-      <div style={{ width: 200, margin: '0 auto 22px' }}>
-        <Segmented value={range} onChange={setRange} options={[[7, '7 Tage'], [30, '30 Tage']]} />
-      </div>
+      <PageHeader name={profile.name} title="Statistik" tint="#b39dff" />
+      <Chips items={[{ id: 7, label: '7 Tage' }, { id: 30, label: '30 Tage' }]} value={range} onChange={(v) => setRange(v as 7 | 30)} style={{ margin: '-4px 0 16px' }} />
 
-      <div className="grid2" style={{ marginBottom: 14 }}>
-        <KPI Icon={Target} color="#cdf564" label="Ø Kalorien" value={fmt(avg.kcal)} sub={`Ziel ${fmt(t.kcal)}`} />
-        <KPI Icon={TrendingDown} color="#8de8e6" label="Defizit ≈ Fett" value={`${fmt(fatKg, 1)} kg`} sub={past.length ? `${fmt(deficit)} kcal · ohne heute` : "ab morgen"} />
-        <KPI Icon={Flame} color="#5fc6e8" label="Serie" value={`${streaks.cur} ${streaks.cur === 1 ? 'Tag' : 'Tage'}`} sub={`Rekord ${streaks.best}`} />
-        <KPI Icon={Trophy} color="#8de8e6" label="Im Ziel" value={`${inTarget}/${logged.length}`} sub="Tage ±10 %" />
+      <WrappedHero
+        accent="#b39dff"
+        palette="violet"
+        seed={23}
+        kicker={`Ø pro Tag · ${range} Tage`}
+        value={fmt(avg.kcal)}
+        unit="kcal"
+        sub={`Ziel ${fmt(t.kcal)} kcal${logged.length ? ` · ${logged.length} ${logged.length === 1 ? 'Tag' : 'Tage'} eingetragen` : ''}`}
+        stats={[
+          { label: 'Defizit ≈ Fett', value: <>{fmt(fatKg, 1)}<small> kg</small></> },
+          { label: 'Im Ziel ±10 %', value: <>{inTarget}<small> / {logged.length}</small></> },
+          { label: 'Serie', value: <>{streaks.cur}<small> {streaks.cur === 1 ? 'Tag' : 'Tage'}</small></> },
+        ]}
+      />
+      <div className="tiny muted" style={{ margin: '8px 4px 18px' }}>
+        {past.length ? `Defizit ${fmt(deficit)} kcal gegenüber deinem Verbrauch, ohne heute · Rekord-Serie ${streaks.best} Tage` : 'Das Defizit zählt ab morgen – heute läuft noch.'}
       </div>
 
       <WrappedButton profile={profile} />
-      <TdeeCard profile={profile} />
 
       <div className="card">
         <div className="card-head"><h2>Kalorien pro Tag</h2><span className="badge">Ziel {fmt(t.kcal)}</span></div>
@@ -82,14 +87,14 @@ export default function Stats({ profile }: { profile: Profile }) {
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={chart} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
               <defs>
-                <linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff8473" /><stop offset="100%" stopColor="#8de8e6" /></linearGradient>
-                <linearGradient id="baro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8de8e6" /><stop offset="100%" stopColor="#ff5d5d" /></linearGradient>
+                <linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c9b8ff" /><stop offset="100%" stopColor="#8f74f0" /></linearGradient>
+                <linearGradient id="baro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffa395" /><stop offset="100%" stopColor="#ff6b5e" /></linearGradient>
               </defs>
-              <XAxis dataKey="label" stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} interval={range === 7 ? 0 : 4} />
-              <YAxis stroke="#7d8983" fontSize={11} tickLine={false} axisLine={false} domain={[0, (m: number) => Math.ceil(Math.max(m, t.kcal) * 1.1 / 500) * 500]} />
+              <XAxis dataKey="label" stroke="#8f8f8f" fontSize={11} tickLine={false} axisLine={false} interval={range === 7 ? 0 : 4} />
+              <YAxis stroke="#8f8f8f" fontSize={11} tickLine={false} axisLine={false} domain={[0, (m: number) => Math.ceil(Math.max(m, t.kcal) * 1.1 / 500) * 500]} />
               <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} contentStyle={tooltipStyle} formatter={(v) => [`${fmt(Number(v))} kcal`, 'Gegessen']} />
               <ReferenceLine y={t.kcal} stroke="rgba(255,255,255,0.35)" strokeDasharray="4 4" />
-              <Bar dataKey="kcal" radius={[8, 8, 3, 3]} maxBarSize={28}>
+              <Bar dataKey="kcal" radius={[6, 6, 2, 2]} maxBarSize={26}>
                 {chart.map((d, i) => <Cell key={i} fill={d.over ? 'url(#baro)' : 'url(#barg)'} />)}
               </Bar>
             </BarChart>
@@ -98,12 +103,13 @@ export default function Stats({ profile }: { profile: Profile }) {
       </div>
 
       <div className="card">
-        <h2 style={{ marginBottom: 12 }}>Makro-Verteilung</h2>
+        <h2 style={{ marginBottom: 12 }}>Makros im Schnitt</h2>
         <div className="row" style={{ gap: 18 }}>
           <div style={{ width: 120, height: 120, position: 'relative', flexShrink: 0 }}>
             <ResponsiveContainer>
               <PieChart>
-                <Pie data={macroData} dataKey="value" innerRadius={40} outerRadius={58} paddingAngle={3} stroke="none" startAngle={90} endAngle={-270}>
+                <Pie data={[{ value: 1 }]} dataKey="value" innerRadius={40} outerRadius={58} stroke="none" fill="#2a2a2a" isAnimationActive={false} />
+                <Pie data={macroData} dataKey="value" innerRadius={40} outerRadius={58} paddingAngle={pk + ck + fk > 0 ? 3 : 0} stroke="none" startAngle={90} endAngle={-270}>
                   {macroData.map((m) => <Cell key={m.name} fill={m.color} />)}
                 </Pie>
               </PieChart>
@@ -129,10 +135,9 @@ export default function Stats({ profile }: { profile: Profile }) {
         </div>
       </div>
 
-      <div className="section-title">
-        <h2>Erfolge</h2>
-        <span className="badge accent">{unlocked} / {achs.length}</span>
-      </div>
+      <TdeeCard profile={profile} />
+
+      <SectionTitle right={<span className="badge accent num">{unlocked} / {achs.length}</span>}>Erfolge</SectionTitle>
       <div className="badge-grid">
         {achs.map((a, i) => (
           <motion.button key={a.id} className={`ach pressable ${a.on ? 'on' : ''}`} onClick={() => setAch(a)}
@@ -159,18 +164,5 @@ export default function Stats({ profile }: { profile: Profile }) {
         </Sheet>
       )}
     </>
-  )
-}
-
-function KPI({ Icon, color, label, value, sub }: { Icon: typeof Flame; color: string; label: string; value: string; sub: string }) {
-  return (
-    <div className="card tight" style={{ marginBottom: 0 }}>
-      <div className="row" style={{ gap: 8, marginBottom: 8 }}>
-        <span style={{ width: 30, height: 30, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `color-mix(in srgb, ${color} 22%, transparent)`, color }}><Icon size={15} strokeWidth={2.3} /></span>
-        <span className="tiny muted bold">{label}</span>
-      </div>
-      <div className="big-num num" style={{ fontSize: '1.6rem', color }}>{value}</div>
-      <div className="tiny muted num">{sub}</div>
-    </div>
   )
 }

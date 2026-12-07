@@ -4,7 +4,7 @@ import { AnimatePresence } from 'motion/react'
 import { Bell, ChevronRight, Database, Download, Droplets, Lightbulb, RefreshCw, Scale, Soup, Target, Trash2, Upload, UserRound, UtensilsCrossed, Sparkles, Info } from 'lucide-react'
 import { db, todayStr, type Food, type Profile, type Reminders, type Targets } from '../db'
 import ProfileForm from '../components/ProfileForm'
-import { Avatar, HeroGlow } from '../components/Revolut'
+import { Avatar, HeaderTint } from '../components/Spotify'
 import { FoodRow } from '../components/FoodSearch'
 import { confirmDialog, fmt, NumInput, Screen, Sheet, Switch, toast } from '../components/ui'
 import { useUpdate } from '../components/UpdateBanner'
@@ -37,20 +37,23 @@ export default function Settings({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <HeroGlow tone="teal" />
-      <div className="rv-profile" onClick={() => setOpen('profile')} role="button">
-        <Avatar name={profile.name} size={84} />
-        <h1 style={{ marginTop: 12 }}>{profile.name || 'Dein Profil'}</h1>
-        <div className="small text-2" style={{ marginTop: 2 }}>{profile.age} J. · {profile.heightCm} cm · {fmt(latestWeight, 1)} → {fmt(profile.goalWeight, 1)} kg</div>
-        <span className="rv-pill" style={{ display: 'inline-block' }}>Profil bearbeiten</span>
-      </div>
-
-      <div className="card" style={{ padding: '14px 8px' }}>
-        <div className="grid3 center">
-          <div className="stat"><span className="v num" style={{ fontSize: '1.3rem' }}>{counts.days}</span><span className="l">Tage getrackt</span></div>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.3rem' }}>{counts.entries}</span><span className="l">Einträge</span></div>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.3rem' }}>{fmt(profile.startWeight - latestWeight, 1)}</span><span className="l">kg verloren</span></div>
+      <HeaderTint color="#b39dff" />
+      <div className="sp-profile">
+        <button className="sp-avatar-btn" onClick={() => setOpen('profile')} aria-label="Profil bearbeiten">
+          <Avatar name={profile.name} size={88} />
+        </button>
+        <div className="grow">
+          <h1 className="ellipsis">{profile.name || 'Dein Profil'}</h1>
+          <div className="info num">{profile.age} J. · {profile.heightCm} cm · {fmt(latestWeight, 1)} → {fmt(profile.goalWeight, 1)} kg</div>
         </div>
+      </div>
+      <div className="info small text-2 num" style={{ fontWeight: 550, marginTop: 10 }}>
+        <b style={{ color: '#fff' }}>{counts.days}</b> {counts.days === 1 ? 'Tag' : 'Tage'} getrackt · <b style={{ color: '#fff' }}>{counts.entries}</b> {counts.entries === 1 ? 'Eintrag' : 'Einträge'}
+        {profile.startWeight - latestWeight >= 0.1 && <> · <b style={{ color: '#fff' }}>{fmt(profile.startWeight - latestWeight, 1)} kg</b> leichter</>}
+      </div>
+      <div className="sp-profile-actions">
+        <button className="btn sm outline" onClick={() => { haptic('light'); setOpen('profile') }}>Bearbeiten</button>
+        <button className="btn sm outline" onClick={() => { haptic('light'); setOpen('targets') }}>Ziele</button>
       </div>
 
       <Group title="Ziele">
@@ -175,7 +178,7 @@ export default function Settings({ profile }: { profile: Profile }) {
         <Screen title="Tipps gegen Bauchfett" onClose={() => setOpen(null)}>
           {TIPS.map(([h, text], i) => (
             <div className="card tight" key={h} style={{ display: 'flex', gap: 12 }}>
-              <div className="thumb display" style={{ fontWeight: 800, color: 'var(--accent)' }}>{i + 1}</div>
+              <div className="thumb wrap-type" style={{ color: 'var(--green)', fontSize: '1.2rem' }}>{i + 1}</div>
               <div><h3 style={{ marginBottom: 4 }}>{h}</h3><div className="small text-2">{text}</div></div>
             </div>
           ))}
@@ -188,7 +191,7 @@ export default function Settings({ profile }: { profile: Profile }) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <div className="eyebrow" style={{ margin: '20px 6px 8px' }}>{title}</div>
+      <h2 className="group-title">{title}</h2>
       <div className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>{children}</div>
     </>
   )
