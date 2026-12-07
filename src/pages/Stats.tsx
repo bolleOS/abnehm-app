@@ -9,6 +9,7 @@ import { calculate } from '../lib/calc'
 import { fmt, Segmented, Sheet } from '../components/ui'
 import { TdeeCard, useCheckIn } from '../components/CheckIn'
 import { WrappedButton } from '../components/WrappedEntry'
+import { Balance, HeroGlow, TopBar } from '../components/Revolut'
 
 const tooltipStyle = { background: '#161c19', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 13 }
 
@@ -56,14 +57,11 @@ export default function Stats({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">Auswertung</div>
-          <h1>Statistik</h1>
-        </div>
-        <div style={{ width: 150 }}>
-          <Segmented value={range} onChange={setRange} options={[[7, '7 Tage'], [30, '30 Tage']]} />
-        </div>
+      <HeroGlow tone="green" />
+      <TopBar profile={profile} />
+      <Balance label={`Ø pro Tag · letzte ${range} Tage`} value={fmt(avg.kcal)} unit="kcal" sub={`Ziel ${fmt(t.kcal)} kcal`} />
+      <div style={{ width: 200, margin: '0 auto 22px' }}>
+        <Segmented value={range} onChange={setRange} options={[[7, '7 Tage'], [30, '30 Tage']]} />
       </div>
 
       <div className="grid2" style={{ marginBottom: 14 }}>
@@ -168,7 +166,7 @@ function KPI({ Icon, color, label, value, sub }: { Icon: typeof Flame; color: st
   return (
     <div className="card tight" style={{ marginBottom: 0 }}>
       <div className="row" style={{ gap: 8, marginBottom: 8 }}>
-        <span style={{ width: 28, height: 28, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', background: color, color: '#0b0b0b' }}><Icon size={15} strokeWidth={2.3} /></span>
+        <span style={{ width: 30, height: 30, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `color-mix(in srgb, ${color} 22%, transparent)`, color }}><Icon size={15} strokeWidth={2.3} /></span>
         <span className="tiny muted bold">{label}</span>
       </div>
       <div className="big-num num" style={{ fontSize: '1.6rem', color }}>{value}</div>

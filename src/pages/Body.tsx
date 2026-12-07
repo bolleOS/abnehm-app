@@ -1,4 +1,4 @@
-import { Thermal } from '../components/Art'
+import { Balance, HeroGlow, TopBar } from '../components/Revolut'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, motion } from 'motion/react'
@@ -57,28 +57,13 @@ export default function Body({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">Fortschritt</div>
-          <h1>Körper</h1>
-        </div>
-      </div>
+      <HeroGlow tone="violet" />
+      <TopBar profile={profile} />
+      <Balance label="Aktuelles Gewicht" value={fmt(current, 1)} unit="kg"
+        sub={Math.abs(lost) < 0.05 ? 'Noch keine Veränderung seit Start' : lost > 0 ? `−${fmt(lost, 1)} kg seit Start` : `+${fmt(-lost, 1)} kg seit Start`} />
 
-      <div className="card hero">
-        <Thermal seed={19} edge="corner" reach={0.45} />
-        <div className="spread" style={{ alignItems: 'flex-end' }}>
-          <div>
-            <div className="eyebrow">Aktuell</div>
-            <div className="big-num num" style={{ fontSize: '3.2rem', marginTop: 4 }}>{fmt(current, 1)}<span className="muted" style={{ fontSize: '1.1rem' }}> kg</span></div>
-          </div>
-          <div style={{ textAlign: 'right' }}>
-            <div className="display num" style={{ fontSize: '1.4rem', color: lost > 0.05 ? 'var(--lime)' : lost < -0.05 ? 'var(--danger)' : undefined }}>
-              {Math.abs(lost) < 0.05 ? '±0' : lost > 0 ? `−${fmt(lost, 1)}` : `+${fmt(-lost, 1)}`} kg
-            </div>
-            <div className="tiny muted">seit Start</div>
-          </div>
-        </div>
-        <div style={{ marginTop: 16 }}>
+      <div className="card">
+        <div>
           <div className="progress-goal"><div style={{ width: `${Math.max(progress * 100, 2)}%` }} /></div>
           <div className="spread tiny muted num" style={{ marginTop: 6 }}>
             <span>{fmt(start, 1)} kg</span><span className="bold" style={{ color: 'var(--text)' }}>{Math.round(progress * 100)} % geschafft</span><span>Ziel {fmt(profile.goalWeight, 1)} kg</span>

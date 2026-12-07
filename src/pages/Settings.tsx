@@ -4,6 +4,7 @@ import { AnimatePresence } from 'motion/react'
 import { Bell, ChevronRight, Database, Download, Droplets, Lightbulb, RefreshCw, Scale, Soup, Target, Trash2, Upload, UserRound, UtensilsCrossed, Sparkles, Info } from 'lucide-react'
 import { db, todayStr, type Food, type Profile, type Reminders, type Targets } from '../db'
 import ProfileForm from '../components/ProfileForm'
+import { Avatar, HeroGlow } from '../components/Revolut'
 import { FoodRow } from '../components/FoodSearch'
 import { confirmDialog, fmt, NumInput, Screen, Sheet, Switch, toast } from '../components/ui'
 import { useUpdate } from '../components/UpdateBanner'
@@ -36,24 +37,19 @@ export default function Settings({ profile }: { profile: Profile }) {
 
   return (
     <>
-      <div className="page-head"><div><div className="eyebrow">Profil & Einstellungen</div><h1>Profil</h1></div></div>
+      <HeroGlow tone="teal" />
+      <div className="rv-profile" onClick={() => setOpen('profile')} role="button">
+        <Avatar name={profile.name} size={84} />
+        <h1 style={{ marginTop: 12 }}>{profile.name || 'Dein Profil'}</h1>
+        <div className="small text-2" style={{ marginTop: 2 }}>{profile.age} J. · {profile.heightCm} cm · {fmt(latestWeight, 1)} → {fmt(profile.goalWeight, 1)} kg</div>
+        <span className="rv-pill" style={{ display: 'inline-block' }}>Profil bearbeiten</span>
+      </div>
 
-      <div className="card hero pressable" onClick={() => setOpen('profile')}>
-        <div className="row" style={{ gap: 14 }}>
-          <div style={{ width: 60, height: 60, borderRadius: 20, background: 'var(--grad)', color: 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.6rem', fontWeight: 800, fontFamily: 'var(--display)' }}>
-            {(profile.name?.[0] ?? '🙂').toUpperCase()}
-          </div>
-          <div className="grow">
-            <h2>{profile.name || 'Dein Profil'}</h2>
-            <div className="tiny muted">{profile.age} J. · {profile.heightCm} cm · {fmt(latestWeight, 1)} kg → {fmt(profile.goalWeight, 1)} kg</div>
-            <div className="tiny muted">{ACTIVITIES.find((a) => a.id === profile.activity)?.label} · {profile.sessionsPerWeek}× Fußball</div>
-          </div>
-          <ChevronRight size={20} color="var(--muted)" />
-        </div>
-        <div className="grid3" style={{ marginTop: 16 }}>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.2rem' }}>{counts.days}</span><span className="l">Tage getrackt</span></div>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.2rem' }}>{counts.entries}</span><span className="l">Einträge</span></div>
-          <div className="stat"><span className="v num" style={{ fontSize: '1.2rem' }}>{fmt(profile.startWeight - latestWeight, 1)}</span><span className="l">kg verloren</span></div>
+      <div className="card" style={{ padding: '14px 8px' }}>
+        <div className="grid3 center">
+          <div className="stat"><span className="v num" style={{ fontSize: '1.3rem' }}>{counts.days}</span><span className="l">Tage getrackt</span></div>
+          <div className="stat"><span className="v num" style={{ fontSize: '1.3rem' }}>{counts.entries}</span><span className="l">Einträge</span></div>
+          <div className="stat"><span className="v num" style={{ fontSize: '1.3rem' }}>{fmt(profile.startWeight - latestWeight, 1)}</span><span className="l">kg verloren</span></div>
         </div>
       </div>
 
@@ -61,7 +57,7 @@ export default function Settings({ profile }: { profile: Profile }) {
         <Item Icon={Target} color="#cdf564" title="Tagesziel" sub={`${fmt(t.kcal)} kcal · P ${t.protein} · K ${t.carbs} · F ${t.fat} g${profile.customTargets ? ' · manuell' : ''}`} onClick={() => setOpen('targets')} />
         <Item Icon={UserRound} color="#b39dff" title="Profil & neu berechnen" sub={`${fmt(profile.paceKg, 2)} kg pro Woche`} onClick={() => setOpen('profile')} />
         <div className="setting">
-          <span className="ico" style={{ background: '#7cc7ff', color: '#0b0b0b' }}><Droplets size={17} strokeWidth={2.3} /></span>
+          <span className="ico" style={{ background: 'color-mix(in srgb, #7cc7ff 22%, transparent)', color: '#7cc7ff' }}><Droplets size={17} strokeWidth={2.3} /></span>
           <div className="grow"><div className="bold small">Wasserziel</div><div className="tiny muted">{fmt(profile.waterGoalMl / 1000, 2)} Liter am Tag</div></div>
           <button className="icon-btn sm" onClick={() => db.profile.update(1, { waterGoalMl: Math.max(1000, profile.waterGoalMl - 250) })}>−</button>
           <button className="icon-btn sm" onClick={() => db.profile.update(1, { waterGoalMl: Math.min(6000, profile.waterGoalMl + 250) })}>+</button>
@@ -70,18 +66,18 @@ export default function Settings({ profile }: { profile: Profile }) {
 
       <Group title="Erinnerungen">
         <div className="setting">
-          <span className="ico" style={{ background: '#b39dff', color: '#0b0b0b' }}><Scale size={17} strokeWidth={2.3} /></span>
+          <span className="ico" style={{ background: 'color-mix(in srgb, #b39dff 22%, transparent)', color: '#b39dff' }}><Scale size={17} strokeWidth={2.3} /></span>
           <div className="grow"><div className="bold small">Wiegen</div><div className="tiny muted">täglich · So. Bauch</div></div>
           {rem.weigh.on && <input type="time" className="input time-input" style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: '0.9rem', borderRadius: 999 }} value={rem.weigh.time} onChange={(e) => e.target.value && setRem({ ...rem, weigh: { ...rem.weigh, time: e.target.value } })} />}
           <Switch on={rem.weigh.on} onChange={(on) => setRem({ ...rem, weigh: { ...rem.weigh, on } })} />
         </div>
         <div className="setting">
-          <span className="ico" style={{ background: '#cdf564', color: '#0b0b0b' }}><UtensilsCrossed size={17} strokeWidth={2.3} /></span>
+          <span className="ico" style={{ background: 'color-mix(in srgb, #cdf564 22%, transparent)', color: '#cdf564' }}><UtensilsCrossed size={17} strokeWidth={2.3} /></span>
           <div className="grow"><div className="bold small">Mahlzeiten eintragen</div><div className="tiny muted">13:30 und 20:00 Uhr</div></div>
           <Switch on={rem.meals.on} onChange={(on) => setRem({ ...rem, meals: { on } })} />
         </div>
         <div className="setting">
-          <span className="ico" style={{ background: '#7cc7ff', color: '#0b0b0b' }}><Droplets size={17} strokeWidth={2.3} /></span>
+          <span className="ico" style={{ background: 'color-mix(in srgb, #7cc7ff 22%, transparent)', color: '#7cc7ff' }}><Droplets size={17} strokeWidth={2.3} /></span>
           <div className="grow"><div className="bold small">Wasser trinken</div><div className="tiny muted">10, 13, 16 und 19 Uhr</div></div>
           <Switch on={rem.water.on} onChange={(on) => setRem({ ...rem, water: { on } })} />
         </div>
@@ -95,7 +91,7 @@ export default function Settings({ profile }: { profile: Profile }) {
 
       <Group title="App">
         <div className="setting">
-          <span className="ico" style={{ background: '#8de8e6', color: '#0b0b0b' }}><Sparkles size={17} strokeWidth={2.3} /></span>
+          <span className="ico" style={{ background: 'color-mix(in srgb, #8de8e6 22%, transparent)', color: '#8de8e6' }}><Sparkles size={17} strokeWidth={2.3} /></span>
           <div className="grow">
             <div className="bold small">Version {APP_VERSION}</div>
             <div className="tiny muted">
@@ -201,7 +197,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 function Item({ Icon, color, title, sub, onClick }: { Icon: typeof Bell; color: string; title: string; sub?: string; onClick: () => void }) {
   return (
     <div className="setting pressable" onClick={() => { haptic('light'); onClick() }} role="button">
-      <span className="ico" style={{ background: color, color: '#0b0b0b' }}><Icon size={17} strokeWidth={2.3} /></span>
+      <span className="ico" style={{ background: `color-mix(in srgb, ${color} 22%, transparent)`, color }}><Icon size={17} strokeWidth={2.3} /></span>
       <div className="grow"><div className="bold small">{title}</div>{sub && <div className="tiny muted ellipsis">{sub}</div>}</div>
       <ChevronRight size={18} color="var(--muted)" />
     </div>

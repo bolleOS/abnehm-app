@@ -7,7 +7,7 @@ import { haptic, initBackButton } from './lib/native'
 import { markAppReady } from './lib/updater'
 import { Sheet } from './components/ui'
 import { UpdateProvider } from './components/UpdateBanner'
-import { useLiquidGlass } from './components/Glass'
+import { NavContext } from './components/Revolut'
 import Onboarding from './pages/Onboarding'
 import Home from './pages/Home'
 import Stats from './pages/Stats'
@@ -65,7 +65,7 @@ export default function App() {
 
   return (
     <UpdateProvider>
-      <div className="scroll-edge" aria-hidden />
+     <NavContext.Provider value={{ go, search: () => run({ kind: 'food', meal: mealForNow() }) }}>
       <div className="app">
         <AnimatePresence mode="wait">
           <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
@@ -104,33 +104,30 @@ export default function App() {
       {action?.kind === 'food' && <AddFood date={todayStr()} meal={action.meal} startScan={action.scan} onClose={() => setAction(null)} />}
       {action?.kind === 'quick' && <QuickAddSheet date={todayStr()} meal={mealForNow()} onClose={() => setAction(null)} />}
       {(action?.kind === 'weight' || action?.kind === 'waist') && <MeasureSheet kind={action.kind} profile={profile} onClose={() => setAction(null)} />}
+     </NavContext.Provider>
     </UpdateProvider>
   )
 }
 
-/** Tab-Leiste im Stil von iOS 26: Glas-Kapsel mit Lichtbrechung + separater runder Plus-Knopf */
+/** Tab-Leiste wie bei Revolut: volle Breite, ruhig, Plus in der Mitte */
 function TabBar({ tab, go, onAdd }: { tab: Tab; go: (t: Tab) => void; onAdd: () => void }) {
-  const bar = useRef<HTMLElement>(null)
-  const fab = useRef<HTMLButtonElement>(null)
-  const barGlass = useLiquidGlass(bar, { radius: 32, bezel: 16, strength: 40 })
-  const fabGlass = useLiquidGlass(fab, { radius: 32, bezel: 16, strength: 40 })
   return (
-    <div className="tabbar-wrap">
-      <nav className="tabbar glass" ref={bar} style={barGlass}>
-        {TABS.map((t) => <TabButton key={t.id} {...t} active={tab === t.id} onClick={() => go(t.id)} />)}
-      </nav>
-      <motion.button ref={fab} className="fab glass" style={fabGlass} whileTap={{ scale: 0.88 }} onClick={onAdd} aria-label="Hinzufügen">
-        <Plus size={28} strokeWidth={2.4} />
-      </motion.button>
-    </div>
+    <nav className="tabbar">
+      <div>
+        {TABS.slice(0, 2).map((t) => <TabButton key={t.id} {...t} active={tab === t.id} onClick={() => go(t.id)} />)}
+        <motion.button className="tab" whileTap={{ scale: 0.9 }} onClick={onAdd} aria-label="Hinzufügen">
+          <span className="add"><Plus size={22} strokeWidth={2.6} /></span>
+        </motion.button>
+        {TABS.slice(2).map((t) => <TabButton key={t.id} {...t} active={tab === t.id} onClick={() => go(t.id)} />)}
+      </div>
+    </nav>
   )
 }
 
 function TabButton({ label, Icon, active, onClick }: { label: string; Icon: typeof HomeIcon; active: boolean; onClick: () => void }) {
   return (
     <button className={`tab ${active ? 'active' : ''}`} onClick={onClick}>
-      {active && <motion.span layoutId="tabpill" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-      <Icon size={22} strokeWidth={active ? 2.3 : 1.9} />
+      <Icon size={23} strokeWidth={active ? 2.3 : 1.9} />
       <span>{label}</span>
     </button>
   )
