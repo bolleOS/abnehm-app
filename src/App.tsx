@@ -7,6 +7,8 @@ import { haptic, initBackButton } from './lib/native'
 import { markAppReady } from './lib/updater'
 import { Sheet } from './components/ui'
 import { UpdateProvider } from './components/UpdateBanner'
+import { useLiquidGlass } from './components/Glass'
+import { Thermal } from './components/Art'
 import Onboarding from './pages/Onboarding'
 import Home from './pages/Home'
 import Stats from './pages/Stats'
@@ -64,6 +66,8 @@ export default function App() {
 
   return (
     <UpdateProvider>
+      <div className="ambient" aria-hidden><Thermal seed={tabSeed(tab)} edge="frame" reach={0.62} heat={0.9} palette={tab === 'koerper' ? 'violet' : tab === 'statistik' ? 'lime' : 'classic'} /></div>
+      <div className="scroll-edge" aria-hidden />
       <div className="app">
         <AnimatePresence mode="wait">
           <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
@@ -75,31 +79,25 @@ export default function App() {
         </AnimatePresence>
       </div>
 
-      <nav className="tabbar">
-        {TABS.slice(0, 2).map((t) => <TabButton key={t.id} {...t} active={tab === t.id} onClick={() => go(t.id)} />)}
-        <motion.button className="fab" whileTap={{ scale: 0.9 }} onClick={() => { haptic('medium'); setMenu(true) }} aria-label="Hinzufügen">
-          <Plus size={30} strokeWidth={2.6} />
-        </motion.button>
-        {TABS.slice(2).map((t) => <TabButton key={t.id} {...t} active={tab === t.id} onClick={() => go(t.id)} />)}
-      </nav>
+      <TabBar tab={tab} go={go} onAdd={() => { haptic('medium'); setMenu(true) }} />
 
       <AnimatePresence>
         {menu && (
           <Sheet onClose={() => setMenu(false)}>
             <h2 style={{ marginBottom: 14 }}>Was möchtest du eintragen?</h2>
             <div className="grid2">
-              <QuickTile Icon={UtensilsCrossed} label="Essen" sub="Suchen & eintragen" color="#c8f56a" onClick={() => run({ kind: 'food', meal: mealForNow() })} />
-              <QuickTile Icon={ScanLine} label="Scannen" sub="Barcode" color="#8fe9f0" onClick={() => run({ kind: 'food', meal: mealForNow(), scan: true })} />
-              <QuickTile Icon={Scale} label="Gewicht" sub="Heute wiegen" color="#b49bff" onClick={() => run({ kind: 'weight' })} />
-              <QuickTile Icon={Ruler} label="Bauchumfang" sub="In cm messen" color="#ff7a5c" onClick={() => run({ kind: 'waist' })} />
-              <QuickTile Icon={Droplets} label="Wasser" sub="+ 250 ml" color="#38c6ff" onClick={async () => {
+              <QuickTile Icon={UtensilsCrossed} label="Essen" sub="Suchen & eintragen" color="#cdf564" onClick={() => run({ kind: 'food', meal: mealForNow() })} />
+              <QuickTile Icon={ScanLine} label="Scannen" sub="Barcode" color="#8de8e6" onClick={() => run({ kind: 'food', meal: mealForNow(), scan: true })} />
+              <QuickTile Icon={Scale} label="Gewicht" sub="Heute wiegen" color="#b39dff" onClick={() => run({ kind: 'weight' })} />
+              <QuickTile Icon={Ruler} label="Bauchumfang" sub="In cm messen" color="#ff8473" onClick={() => run({ kind: 'waist' })} />
+              <QuickTile Icon={Droplets} label="Wasser" sub="+ 250 ml" color="#7cc7ff" onClick={async () => {
                 const d = todayStr()
                 const cur = (await db.water.get(d))?.value ?? 0
                 await db.water.put({ date: d, value: cur + 250 })
                 haptic('success')
                 setMenu(false)
               }} />
-              <QuickTile Icon={Zap} label="Schnell" sub="Nur Kalorien" color="#8fe9f0" onClick={() => run({ kind: 'quick' })} />
+              <QuickTile Icon={Zap} label="Schnell" sub="Nur Kalorien" color="#8de8e6" onClick={() => run({ kind: 'quick' })} />
             </div>
           </Sheet>
         )}
@@ -112,12 +110,32 @@ export default function App() {
   )
 }
 
+const tabSeed = (t: Tab) => ({ heute: 11, statistik: 23, koerper: 37, profil: 51 })[t]
+
+/** Tab-Leiste im Stil von iOS 26: Glas-Kapsel mit Lichtbrechung + separater runder Plus-Knopf */
+function TabBar({ tab, go, onAdd }: { tab: Tab; go: (t: Tab) => void; onAdd: () => void }) {
+  const bar = useRef<HTMLElement>(null)
+  const fab = useRef<HTMLButtonElement>(null)
+  const barGlass = useLiquidGlass(bar, { radius: 32, bezel: 16, strength: 40 })
+  const fabGlass = useLiquidGlass(fab, { radius: 32, bezel: 16, strength: 40 })
+  return (
+    <div className="tabbar-wrap">
+      <nav className="tabbar glass" ref={bar} style={barGlass}>
+        {TABS.map((t) => <TabButton key={t.id} {...t} active={tab === t.id} onClick={() => go(t.id)} />)}
+      </nav>
+      <motion.button ref={fab} className="fab glass" style={fabGlass} whileTap={{ scale: 0.88 }} onClick={onAdd} aria-label="Hinzufügen">
+        <Plus size={28} strokeWidth={2.4} />
+      </motion.button>
+    </div>
+  )
+}
+
 function TabButton({ label, Icon, active, onClick }: { label: string; Icon: typeof HomeIcon; active: boolean; onClick: () => void }) {
   return (
     <button className={`tab ${active ? 'active' : ''}`} onClick={onClick}>
-      <Icon size={23} strokeWidth={active ? 2.4 : 1.9} />
-      {label}
-      {active && <motion.span layoutId="tabdot" className="dot" />}
+      {active && <motion.span layoutId="tabpill" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+      <Icon size={22} strokeWidth={active ? 2.3 : 1.9} />
+      <span>{label}</span>
     </button>
   )
 }
@@ -125,7 +143,7 @@ function TabButton({ label, Icon, active, onClick }: { label: string; Icon: type
 function QuickTile({ Icon, label, sub, color, onClick }: { Icon: typeof HomeIcon; label: string; sub: string; color: string; onClick: () => void }) {
   return (
     <button className="choice pressable" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: 16 }} onClick={() => { haptic('light'); onClick() }}>
-      <span style={{ width: 42, height: 42, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${color}22`, color }}>
+      <span style={{ width: 42, height: 42, borderRadius: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', background: color, color: '#0b0b0b' }}>
         <Icon size={22} />
       </span>
       <span>
