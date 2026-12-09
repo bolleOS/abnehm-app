@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Search, X, Globe, Plus } from 'lucide-react'
+import { Search, X, Globe, Plus, PenLine } from 'lucide-react'
 import { db, type Food } from '../db'
-import { searchProducts } from '../lib/openfoodfacts'
+import { searchProducts, type IncompleteProduct } from '../lib/openfoodfacts'
 import { fmt, NutriScore } from './ui'
 import { FoodThumb } from './Sheets'
 
@@ -36,10 +36,18 @@ export function FoodRow({ food, onClick, onQuickAdd }: { food: Food; onClick: ()
   )
 }
 
-export default function FoodSearch({ onPick, onQuickAdd, browse }: { onPick: (f: Food) => void; onQuickAdd?: (f: Food) => void; browse?: ReactNode }) {
+export default function FoodSearch({ onPick, onQuickAdd, onComplete, browse }: {
+  onPick: (f: Food) => void
+  onQuickAdd?: (f: Food) => void
+  /** Produkt ohne Nährwerte selbst ergänzen */
+  onComplete?: (p: IncompleteProduct) => void
+  browse?: ReactNode
+}) {
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<ListTab>('zuletzt')
   const [online, setOnline] = useState<Food[] | null>(null)
+  const [incomplete, setIncomplete] = useState<IncompleteProduct[]>([])
+  const [retry, setRetry] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const q = query.trim().toLowerCase()
@@ -68,15 +76,18 @@ export default function FoodSearch({ onPick, onQuickAdd, browse }: { onPick: (f:
 
   useEffect(() => {
     setOnline(null)
+    setIncomplete([])
     setError(null)
     if (q.length < 3) return
     const ctrl = new AbortController()
     const t = window.setTimeout(async () => {
       setLoading(true)
       try {
-        setOnline(await searchProducts(q, ctrl.signal))
+        const r = await searchProducts(q, ctrl.signal)
+        setOnline(r.foods)
+        setIncomplete(r.incomplete)
       } catch {
-        if (!ctrl.signal.aborted) setError('Online-Suche nicht möglich – bist du mit dem Internet verbunden?')
+        if (!ctrl.signal.aborted) setError(navigator.onLine === false ? 'Du bist offline. Die Online-Suche braucht Internet.' : 'Open Food Facts antwortet gerade nicht.')
       } finally {
         if (!ctrl.signal.aborted) setLoading(false)
       }
@@ -86,7 +97,7 @@ export default function FoodSearch({ onPick, onQuickAdd, browse }: { onPick: (f:
       window.clearTimeout(t)
       setLoading(false)
     }
-  }, [q])
+  }, [q, retry])
 
   const onlineFiltered = online?.filter((f) => !local?.some((l) => l.barcode && l.barcode === f.barcode)) ?? null
 
@@ -123,10 +134,30 @@ export default function FoodSearch({ onPick, onQuickAdd, browse }: { onPick: (f:
             <h2>Online</h2><span className="tiny muted row" style={{ gap: 4 }}><Globe size={12} /> Open Food Facts</span> {loading && <span className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />}
           </div>
           {q.length < 3 && <div className="empty small">Mindestens 3 Buchstaben für die Online-Suche.</div>}
-          {error && <div className="empty small">{error}</div>}
+          {error && (
+            <div className="empty small">
+              {error}
+              <div style={{ marginTop: 12 }}><button className="btn outline sm" onClick={() => setRetry((r) => r + 1)}>Nochmal versuchen</button></div>
+            </div>
+          )}
           {loading && !onlineFiltered && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 56, marginBottom: 8 }} />)}
           {onlineFiltered?.map((f, i) => <FoodRow key={`${f.barcode}-${i}`} food={f} onClick={() => onPick(f)} />)}
-          {onlineFiltered && onlineFiltered.length === 0 && !loading && <div className="empty small">Keine Online-Treffer. Leg es unter „Eigenes“ selbst an.</div>}
+          {onComplete && incomplete.length > 0 && !loading && (
+            <>
+              <div className="tiny muted" style={{ margin: '16px 0 4px' }}>Gefunden, aber ohne Nährwerte – tippe, um sie von der Packung zu ergänzen</div>
+              {incomplete.map((p, i) => (
+                <div key={`${p.barcode}-${i}`} className="list-item" role="button" onClick={() => onComplete(p)}>
+                  <FoodThumb food={{ name: p.name, imageUrl: p.imageUrl, source: 'off' }} />
+                  <div className="grow">
+                    <div className="ellipsis" style={{ fontWeight: 650 }}>{p.name}</div>
+                    <div className="tiny muted ellipsis" style={{ marginTop: 2 }}>{p.brand ? `${p.brand} · ` : ''}Nährwerte fehlen</div>
+                  </div>
+                  <span className="icon-btn sm round" aria-hidden><PenLine size={16} /></span>
+                </div>
+              ))}
+            </>
+          )}
+          {onlineFiltered && onlineFiltered.length === 0 && incomplete.length === 0 && !loading && <div className="empty small">Keine Online-Treffer. Prüf die Schreibweise oder leg es unter „Eigenes anlegen“ selbst an.</div>}
         </>
       )}
     </div>

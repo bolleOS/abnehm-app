@@ -5,14 +5,16 @@ import { confirmDialog, NumInput, Screen, Segmented, toast } from '../components
 import { haptic } from '../lib/native'
 
 /** Eigenes Lebensmittel anlegen oder bearbeiten. Werte können pro 100 g oder pro Portion eingegeben werden. */
-export default function FoodEditor({ food, barcode, onClose, onSaved }: {
+export default function FoodEditor({ food, barcode, prefill, onClose, onSaved }: {
   food?: Food
   barcode?: string
+  /** Name, Marke, Bild aus Open Food Facts, wenn dort Nährwerte fehlen */
+  prefill?: { name: string; brand?: string; barcode?: string; imageUrl?: string }
   onClose: () => void
   onSaved?: (f: Food) => void
 }) {
-  const [name, setName] = useState(food?.name ?? '')
-  const [brand, setBrand] = useState(food?.brand ?? '')
+  const [name, setName] = useState(food?.name ?? prefill?.name ?? '')
+  const [brand, setBrand] = useState(food?.brand ?? prefill?.brand ?? '')
   const [mode, setMode] = useState<'100g' | 'portion'>('100g')
   const [servingG, setServingG] = useState<number | undefined>(food?.servingG)
   const [servingName, setServingName] = useState(food?.servingName ?? '')
@@ -30,7 +32,8 @@ export default function FoodEditor({ food, barcode, onClose, onSaved }: {
       ...(food ?? {}),
       name: name.trim(),
       brand: brand.trim() || undefined,
-      barcode: food?.barcode ?? barcode,
+      barcode: food?.barcode ?? barcode ?? prefill?.barcode,
+      imageUrl: food?.imageUrl ?? prefill?.imageUrl,
       kcal: Math.round(kcal! * f),
       protein: round1((protein ?? 0) * f),
       carbs: round1((carbs ?? 0) * f),

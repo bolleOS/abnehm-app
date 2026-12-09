@@ -6,7 +6,7 @@ import FoodSearch from '../components/FoodSearch'
 import { AmountSheet, QuickAddSheet } from '../components/Sheets'
 import { openScanner } from '../components/Scanner'
 import { Screen, toast } from '../components/ui'
-import { lookupBarcode } from '../lib/openfoodfacts'
+import { lookupBarcode, type IncompleteProduct } from '../lib/openfoodfacts'
 import { haptic } from '../lib/native'
 import FoodEditor from './FoodEditor'
 import RecipeEditor from './RecipeEditor'
@@ -14,7 +14,7 @@ import RecipeEditor from './RecipeEditor'
 export default function AddFood({ date, meal, onClose, startScan }: { date: string; meal: Meal; onClose: () => void; startScan?: boolean }) {
   const [picked, setPicked] = useState<Food | null>(null)
   const [quick, setQuick] = useState(false)
-  const [editor, setEditor] = useState<{ food?: Food; barcode?: string } | null>(null)
+  const [editor, setEditor] = useState<{ food?: Food; barcode?: string; prefill?: IncompleteProduct } | null>(null)
   const [recipe, setRecipe] = useState<{ food?: Food } | null>(null)
   const [scanning, setScanning] = useState(false)
   const [added, setAdded] = useState({ n: 0, kcal: 0 })
@@ -29,9 +29,12 @@ export default function AddFood({ date, meal, onClose, startScan }: { date: stri
     try {
       const local = await db.foods.where('barcode').equals(code).first()
       if (local) return setPicked(local)
-      const found = await lookupBarcode(code)
-      if (found) setPicked(found)
-      else {
+      const { food, incomplete } = await lookupBarcode(code)
+      if (food) setPicked(food)
+      else if (incomplete) {
+        toast('Produkt gefunden, aber ohne Nährwerte – ergänze sie von der Packung', false)
+        setEditor({ barcode: code, prefill: incomplete })
+      } else {
         toast('Produkt nicht gefunden – leg es kurz selbst an', false)
         setEditor({ barcode: code })
       }
@@ -82,6 +85,7 @@ export default function AddFood({ date, meal, onClose, startScan }: { date: stri
         <FoodSearch
           onPick={setPicked}
           onQuickAdd={(f) => save(f, f.servingG!, meal)}
+          onComplete={(p) => setEditor({ prefill: p })}
           browse={
             <div className="browse">
               {actions.map(({ Icon, label, color, onClick }) => (
@@ -116,6 +120,7 @@ export default function AddFood({ date, meal, onClose, startScan }: { date: stri
         <FoodEditor
           food={editor.food}
           barcode={editor.barcode}
+          prefill={editor.prefill}
           onClose={() => setEditor(null)}
           onSaved={(f) => { if (!editor.food) setPicked(f) }}
         />
